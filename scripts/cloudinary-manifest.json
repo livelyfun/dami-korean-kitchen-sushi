@@ -1,0 +1,74 @@
+{
+  "dami-logo": {
+    "publicId": "dami/dami-logo",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797612234/dami/dami-logo.png",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/dami-logo",
+    "width": 1536,
+    "height": 1024,
+    "format": "png",
+    "alt": "Dami Korean Kitchen & Sushi Logo — Korean B.B.Q, Sushi Bar, Lunch Special"
+  },
+  "hero-bibimbap": {
+    "publicId": "dami/hero-bibimbap",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797612235/dami/hero-bibimbap.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/hero-bibimbap",
+    "width": 1344,
+    "height": 756,
+    "format": "jpg",
+    "alt": "Sizzling Dolsot Bibimbap served in a matte black stone bowl with gochujang and chopsticks on dark charcoal slate"
+  },
+  "hero-kbbq": {
+    "publicId": "dami/hero-kbbq",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797612238/dami/hero-kbbq.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/hero-kbbq",
+    "width": 1344,
+    "height": 756,
+    "format": "jpg",
+    "alt": "Authentic Korean BBQ Beef Bulgogi and Samgyeopsal platter with kimchi and ssamjang on dark slate"
+  },
+  "hero-sushi": {
+    "publicId": "dami/hero-sushi",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797612244/dami/hero-sushi.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/hero-sushi",
+    "width": 1344,
+    "height": 756,
+    "format": "jpg",
+    "alt": "Artisan Salmon Sashimi, Ebi Oshi, and Signature Dragon Roll on matte black slate at Dami Sushi Bar"
+  },
+  "dish-kimchi-jjigae": {
+    "publicId": "dami/dish-kimchi-jjigae",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797612246/dami/dish-kimchi-jjigae.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/dish-kimchi-jjigae",
+    "width": 1024,
+    "height": 1024,
+    "format": "jpg",
+    "alt": "Steaming Kimchi Jjigae with pork belly, tofu, and scallions in a matte black ceramic bowl"
+  },
+  "dish-bulgogi": {
+    "publicId": "dami/dish-bulgogi",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797612249/dami/dish-bulgogi.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/dish-bulgogi",
+    "width": 1024,
+    "height": 1024,
+    "format": "jpg",
+    "alt": "Caramelized Korean Beef Bulgogi with sesame seeds and scallions on a matte black plate"
+  },
+  "dish-sushi-platter": {
+    "publicId": "dami/dish-sushi-platter",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797612251/dami/dish-sushi-platter.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/dish-sushi-platter",
+    "width": 1024,
+    "height": 1024,
+    "format": "jpg",
+    "alt": "Chef's Salmon Nigiri, Oshi Pressed Sushi, and Dragon Maki Rolls on a matte black ceramic plate"
+  },
+  "dish-tteokbokki": {
+    "publicId": "dami/dish-tteokbokki",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797612254/dami/dish-tteokbokki.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/dish-tteokbokki",
+    "width": 1024,
+    "height": 1024,
+    "format": "jpg",
+    "alt": "Spicy Gochujang Tteokbokki rice cakes with soft egg and sesame in a matte black ceramic bowl"
+  }
+}

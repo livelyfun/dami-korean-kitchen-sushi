@@ -1,0 +1,84 @@
+export interface SiteSettings {
+  brandName: string;
+  tagline: string;
+  subline: string;
+  address: string;
+  neighborhood: string;
+  city: string;
+  country: string;
+  postalCode: string;
+  phone: string;
+  phoneHref: string;
+  email: string;
+  hoursWeekday: string;
+  hoursSunday: string;
+  rating: number;
+  reviewCount: number;
+  mapsUrl: string;
+  coordinates: {
+    lat: number;
+    lng: number;
+  };
+  priceRange: string;
+  logoUrl?: string;
+}
+
+export interface HeroSlide {
+  id: number;
+  slug: string;
+  eyebrowKo: string;
+  title: string;
+  subtitle: string | null;
+  description: string;
+  ctaLabel: string;
+  ctaHref: string;
+  cloudinaryPublicId: string | null;
+  imageUrl: string;
+  imageAlt: string;
+  sortOrder: number;
+}
+
+export interface MenuCategory {
+  id: number;
+  slug: string;
+  name: string;
+  nameKo: string;
+  description: string | null;
+  sortOrder: number;
+}
+
+export interface MenuItem {
+  id: number;
+  categoryId: number;
+  categorySlug: string;
+  categoryName: string;
+  slug: string;
+  name: string;
+  nameKo: string;
+  description: string;
+  priceRon: number;
+  weightGrams: number | null;
+  spiceLevel: number;
+  dietaryTags: string[];
+  isSignature: boolean;
+  cloudinaryPublicId: string | null;
+  imageUrl: string | null;
+  imageAlt: string | null;
+  sortOrder: number;
+}
+
+export interface Testimonial {
+  id: number;
+  authorName: string;
+  source: string;
+  rating: number;
+  quote: string;
+  visitType: string | null;
+}
+
+export interface FaqItem {
+  id: number;
+  question: string;
+  answer: string;
+  category: string;
+}
