@@ -6,6 +6,15 @@ CREATE TABLE IF NOT EXISTS site_settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS cms_admin_config (
+  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  admin_path TEXT NOT NULL,
+  username TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  session_version INT NOT NULL DEFAULT 1,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS hero_slides (
   id SERIAL PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
@@ -18,11 +27,16 @@ CREATE TABLE IF NOT EXISTS hero_slides (
   cloudinary_public_id TEXT,
   image_url TEXT NOT NULL,
   image_alt TEXT NOT NULL,
+  video_url TEXT,
+  poster_url TEXT,
   sort_order INT NOT NULL DEFAULT 0,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE hero_slides ADD COLUMN IF NOT EXISTS video_url TEXT;
+ALTER TABLE hero_slides ADD COLUMN IF NOT EXISTS poster_url TEXT;
 
 CREATE TABLE IF NOT EXISTS menu_categories (
   id SERIAL PRIMARY KEY,

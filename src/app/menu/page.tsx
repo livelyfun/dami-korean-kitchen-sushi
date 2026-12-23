@@ -1,31 +1,34 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Navbar } from "@/components/Navbar";
+import { PublicShell } from "@/components/layout/PublicShell";
 import { MenuShowcase } from "@/components/MenuShowcase";
-import { Footer } from "@/components/Footer";
+import { MenuClientWrapper } from "@/components/menu/MenuClientWrapper";
 import { StructuredData } from "@/components/StructuredData";
-import { Button } from "@/components/ui/button";
+import { TransitionLink } from "@/components/navigation/TransitionLink";
 import {
   getMenuCategories,
   getMenuItems,
   getSiteSettings,
 } from "@/lib/queries";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Full Menu — Korean B.B.Q, Bibimbap, Sushi Bar & Lunch Specials",
   description:
-    "Explore the complete menu at Dami Korean Kitchen & Sushi in Bucharest: Beef Bulgogi, Samgyeopsal, Dolsot Bibimbap, Kimchi Jjigae, Salmon Sashimi, Aburi Oshi, and Weekday Dosirak Lunch Boxes.",
+    "Explore the complete menu at Dami Korean Kitchen & Sushi in Bucharest (Dorobanți / Piața Victoriei): Beef Bulgogi, Samgyeopsal, Dolsot Bibimbap, Kimchi Jjigae, Salmon Sashimi, Aburi Oshi, and Weekday Dosirak Lunch Boxes. Meniu restaurant coreean și sushi București.",
+  keywords: [
+    "Dami menu Bucharest",
+    "Korean BBQ prices Bucharest",
+    "Meniu restaurant coreean Bucuresti",
+    "Sushi Bar Dorobanti menu",
+    "Vegan Korean food Bucharest",
+    "Weekday Dosirak lunch Bucharest",
+  ],
   alternates: { canonical: "/menu" },
 };
 
-export default async function MenuPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
-  const params = await searchParams;
+export default async function MenuPage() {
   const [settings, categories, items] = await Promise.all([
     getSiteSettings(),
     getMenuCategories(),
@@ -33,7 +36,7 @@ export default async function MenuPage({
   ]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <PublicShell settings={settings}>
       <StructuredData
         settings={settings}
         categories={categories}
@@ -42,44 +45,49 @@ export default async function MenuPage({
           { name: "Home", url: "/" },
           { name: "Menu", url: "/menu" },
         ]}
+        includeVideos={false}
       />
 
-      <Navbar phone={settings.phone} phoneHref={settings.phoneHref} />
-
-      <main className="flex-1">
-        <section className="obsidian-stone py-16 sm:py-20 text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p
-                lang="ko"
-                className="font-[family-name:var(--font-noto-serif-kr)] text-xs tracking-[0.24em] text-[#F2CB78]"
-              >
-                다미 전체 메뉴 · BUCHAREST
-              </p>
-              <h1 className="mt-2 font-serif text-4xl sm:text-5xl font-semibold tracking-tight">
-                Korean Kitchen &amp; Sushi Menu
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm sm:text-base text-[#D4D4D8]">
-                Every dish is prepared to order on Strada Grigore Alexandrescu 106A. Prices
-                are listed in Romanian Leu (RON / lei).
-              </p>
-            </div>
-            <Link href="/reservations">
-              <Button variant="gold" size="lg">
-                Reserve a Table
-              </Button>
-            </Link>
+      <section className="cinema-stage border-b border-[#E8C476]/14 pt-32 pb-16 sm:pt-36 sm:pb-20 text-[#F5F1E8]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p
+              lang="ko"
+              className="font-[family-name:var(--font-noto-serif-kr)] text-xs tracking-[0.26em] text-[#E8C476]"
+            >
+              다미 전체 메뉴 · BUCHAREST
+            </p>
+            <h1 className="mt-2 font-serif text-4xl sm:text-6xl font-semibold tracking-tight text-[#F5F1E8]">
+              Korean Kitchen &amp; Sushi Menu
+            </h1>
+            <p className="aeo-speakable mt-4 max-w-2xl text-sm sm:text-base text-[#A1A1AA]">
+              Every dish is prepared to order on Strada Grigore Alexandrescu 106A,
+              Dorobanți. Filter by category, dietary preference, or spice level — prices
+              in Romanian Leu (RON / lei) from 13 lei to 115 lei.
+            </p>
           </div>
-        </section>
+          <div className="flex flex-wrap gap-3">
+            <TransitionLink
+              href="/korean-dining-guide"
+              className="inline-flex h-11 items-center rounded-full border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] hover:border-[#E8C476] hover:text-[#F5D993] transition-colors"
+            >
+              Dish Glossary
+            </TransitionLink>
+            <TransitionLink
+              href="/reservations"
+              className="inline-flex h-11 items-center rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:from-[#F5D993] hover:to-[#E8C476] transition-all"
+            >
+              Reserve a Table
+            </TransitionLink>
+          </div>
+        </div>
+      </section>
 
-        <MenuShowcase
-          categories={categories}
-          items={items}
-          initialCategory={params.category || "all"}
-        />
-      </main>
-
-      <Footer settings={settings} logoUrl={settings.logoUrl} />
-    </div>
+      <Suspense
+        fallback={<MenuShowcase categories={categories} items={items} />}
+      >
+        <MenuClientWrapper categories={categories} items={items} />
+      </Suspense>
+    </PublicShell>
   );
 }

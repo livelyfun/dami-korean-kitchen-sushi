@@ -31,6 +31,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     lng: 26.0982053,
   },
   priceRange: "$$",
+  videoUrls: {
+    heroCinematic: "/videos/dami-hero-cinematic.mp4",
+    locationMapTour: "/videos/dami-location-map-tour.mp4",
+    signatureCraft: "/videos/dami-signature-craft.mp4",
+  },
 };
 
 export const getSiteSettings = unstable_cache(
@@ -44,7 +49,19 @@ export const getSiteSettings = unstable_cache(
         LIMIT 1
       `;
       if (rows.length > 0 && rows[0].value) {
-        return { ...DEFAULT_SITE_SETTINGS, ...(rows[0].value as Partial<SiteSettings>) };
+        const val = rows[0].value as Partial<SiteSettings>;
+        return {
+          ...DEFAULT_SITE_SETTINGS,
+          ...val,
+          coordinates: {
+            ...DEFAULT_SITE_SETTINGS.coordinates,
+            ...(val.coordinates ?? {}),
+          },
+          videoUrls: {
+            ...DEFAULT_SITE_SETTINGS.videoUrls!,
+            ...(val.videoUrls ?? {}),
+          },
+        };
       }
     } catch {
       // Fallback safely when DB has not been migrated yet during initial build checks
@@ -52,7 +69,7 @@ export const getSiteSettings = unstable_cache(
     return DEFAULT_SITE_SETTINGS;
   },
   ["site-settings"],
-  { revalidate: 60, tags: ["site"] }
+  { revalidate: 300, tags: ["site"] }
 );
 
 export const getHeroSlides = unstable_cache(
@@ -71,6 +88,8 @@ export const getHeroSlides = unstable_cache(
         cloudinary_public_id AS "cloudinaryPublicId",
         image_url AS "imageUrl",
         image_alt AS "imageAlt",
+        video_url AS "videoUrl",
+        poster_url AS "posterUrl",
         sort_order AS "sortOrder"
       FROM hero_slides
       WHERE is_active = TRUE
@@ -79,7 +98,7 @@ export const getHeroSlides = unstable_cache(
     return rows as HeroSlide[];
   },
   ["hero-slides"],
-  { revalidate: 60, tags: ["hero", "site"] }
+  { revalidate: 300, tags: ["hero", "site"] }
 );
 
 export const getMenuCategories = unstable_cache(
@@ -100,7 +119,7 @@ export const getMenuCategories = unstable_cache(
     return rows as MenuCategory[];
   },
   ["menu-categories"],
-  { revalidate: 60, tags: ["menu"] }
+  { revalidate: 300, tags: ["menu"] }
 );
 
 export const getMenuItems = unstable_cache(
@@ -133,7 +152,7 @@ export const getMenuItems = unstable_cache(
     return rows as MenuItem[];
   },
   ["menu-items"],
-  { revalidate: 60, tags: ["menu"] }
+  { revalidate: 300, tags: ["menu"] }
 );
 
 export const getSignatureDishes = unstable_cache(
@@ -167,7 +186,7 @@ export const getSignatureDishes = unstable_cache(
     return rows as MenuItem[];
   },
   ["signature-dishes"],
-  { revalidate: 60, tags: ["menu"] }
+  { revalidate: 300, tags: ["menu"] }
 );
 
 export const getTestimonials = unstable_cache(
@@ -188,7 +207,7 @@ export const getTestimonials = unstable_cache(
     return rows as Testimonial[];
   },
   ["testimonials"],
-  { revalidate: 60, tags: ["testimonials", "site"] }
+  { revalidate: 300, tags: ["testimonials", "site"] }
 );
 
 export const getFaqs = unstable_cache(
@@ -207,5 +226,5 @@ export const getFaqs = unstable_cache(
     return rows as FaqItem[];
   },
   ["faqs"],
-  { revalidate: 60, tags: ["faqs", "site"] }
+  { revalidate: 300, tags: ["faqs", "site"] }
 );

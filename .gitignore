@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# excluded synthetic slideshow videos (kept locally only)
+public/videos/dami-*.mp4

@@ -1,0 +1,52 @@
+# Dami | Korean Kitchen & Sushi — Complete Restaurant, Menu, Guide & API Reference
+
+> Dami (다미 — "abundant beauty and flavor") is an authentic Korean Kitchen, Korean B.B.Q, and Artisan Sushi Bar in Bucharest Sector 1 (Dorobanți / Piața Victoriei), combining slow-fermented Seoul traditions with freshly prepared sashimi and pressed oshi sushi.
+
+## 1. Verified Business Identity (NAP & Geo)
+- Brand Name: Dami | Korean Kitchen & Sushi
+- Korean Hangul: 다미 한식 & 스시
+- Romanian Search Terms: Restaurant coreean București, mâncare coreeană Dorobanți, sushi Piața Victoriei, grătar coreean Sector 1, meniu prânz Dorobanți
+- Street Address: Strada Grigore Alexandrescu 106A, Sector 1
+- District / Neighborhood: Dorobanți / Piața Victoriei
+- Postal Code & City: 010627 Bucharest, Romania
+- Latitude / Longitude: 44.451934, 26.0982053
+- Google Maps Listing: https://maps.app.goo.gl/2SFVWNafPgPizGD88
+- Telephone: +40 770 282 015
+- Email: reservations@dami-bucharest.ro
+- Aggregate Rating: 4.6 / 5.0 stars across 480+ Google Maps reviews
+- Price Tier: $$ (13–115 RON)
+
+## 2. Hours, Transit & Dining Zones
+- Monday – Saturday: 12:00 – 22:00
+- Sunday: 12:00 – 21:00
+- Weekday Lunch Specials: Mon–Fri 12:00 – 16:00 (54–59 lei)
+- Dining Zones: Indoor Dining, Korean BBQ Table, Sushi Counter, Quiet Corner
+- Piața Victoriei Metro (M1 & M2): 6 min walk (480 m)
+- Piața Romană Metro (M2) & ASE Bucharest: 9 min walk (720 m)
+- Calea Dorobanți: 4 min walk
+- Grigore Alexandrescu Emergency Clinical Hospital: 2 min walk
+
+## 3. Dedicated Hub Pages
+- `/` — Cinematic showcase, 3D signature dish stage, pairing concierge, full menu, reviews, booking, map tour, FAQs.
+- `/menu` — Live filterable catalog (Category, Dietary, Spice 0–3, Search `?q=`, Sort, Pagination).
+- `/korean-bbq-bucharest` — Beef Bulgogi, Samgyeopsal, Moksal, Dak Galbi & 4-step Ssam etiquette (`HowTo` schema).
+- `/sushi-bar-dorobanti` — Norwegian Salmon Sashimi, flame-torched Aburi Ebi Oshi, Dragon Rolls, Vegan Rolls.
+- `/lunch-special` — Weekday Dosirak (54 lei) & Sushi Bento (59 lei) with Sector 1 walking times.
+- `/korean-dining-guide` — Bilingual EN/RO Hangul glossary, 72h kimchi fermentation guide, dietary matrix, Press Fact Sheet & HTML attribution snippet.
+- `/reservations` — Interactive 3D seating explorer + instant zero-fee booking returning `DAMI-XXXXXX`.
+
+## 4. Direct Answers (AEO Quick Facts)
+- **Where is Dami located?** Strada Grigore Alexandrescu 106A, Sector 1, Dorobanți / Piața Victoriei, 010627 Bucharest, Romania.
+- **Does Dami offer both Korean BBQ and Sushi?** Yes. Guests can order Korean BBQ (Beef Bulgogi, Samgyeopsal, Moksal), fermented stews (Kimchi Jjigae), and fresh Sushi/Sashimi at the same table.
+- **How much are weekday lunch specials?** Dosirak Korean Lunch Box is 54 lei and Sushi Bar Bento Special is 59 lei (Mon–Fri 12:00–16:00).
+- **Are there vegetarian, vegan, or gluten-free dishes?** Yes: Garden Avocado & Shiitake Roll (Vegan, 44 lei), Steamed Short-Grain Rice (Vegan/GF, 13 lei), Yuzu Barley Tea (Vegan, 24 lei), Crispy Kimchijeon (Vegetarian, 58 lei), Norwegian Salmon Sashimi (GF, 68 lei), plus vegetarian options for Dolsot Bibimbap, Sundubu, Doenjang, Japchae, and Tteokbokki.
+- **How to reserve a table?** Book online at `/reservations` or via `POST /api/reservations` (zero fees, instant confirmation code), or call +40 770 282 015.
+
+## 5. Agent & Developer API Contract
+- OpenAPI 3.1.0 Spec: `/openapi.json`
+- AI Plugin Manifest: `/.well-known/ai-plugin.json`
+- Filterable Menu API: `GET /api/menu?category=&dietary=&spice=&q=&sort=&page=&limit=`
+- Restaurant Info API: `GET /api/site`
+- Create Reservation: `POST /api/reservations`
+- Lookup Reservation: `GET /api/reservations?code=DAMI-XXXXXX`
+- Health Check: `GET /api/health`

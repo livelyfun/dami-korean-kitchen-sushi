@@ -1,33 +1,48 @@
-import Link from "next/link";
-import { Navbar } from "@/components/Navbar";
+import { Suspense } from "react";
+import dynamic from "next/dynamic";
+import { PublicShell } from "@/components/layout/PublicShell";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { SignatureDishes } from "@/components/SignatureDishes";
 import { CulinaryPillars } from "@/components/CulinaryPillars";
-import { MenuShowcase } from "@/components/MenuShowcase";
 import { StorySection } from "@/components/StorySection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { ReservationForm } from "@/components/ReservationForm";
-import { LocationSection } from "@/components/LocationSection";
 import { FaqSection } from "@/components/FaqSection";
-import { Footer } from "@/components/Footer";
 import { StructuredData } from "@/components/StructuredData";
+import { TransitionLink } from "@/components/navigation/TransitionLink";
+import { getVerifiedVideoUrl } from "@/lib/motion";
 import {
   getFaqs,
   getHeroSlides,
   getMenuCategories,
   getMenuItems,
-  getSignatureDishes,
   getSiteSettings,
   getTestimonials,
 } from "@/lib/queries";
 
-export const dynamic = "force-dynamic";
+const CravingConcierge = dynamic(() =>
+  import("@/components/interactive/CravingConcierge").then(
+    (mod) => mod.CravingConcierge
+  )
+);
+const MenuShowcase = dynamic(() =>
+  import("@/components/MenuShowcase").then((mod) => mod.MenuShowcase)
+);
+const ReservationExperience = dynamic(() =>
+  import("@/components/interactive/ReservationExperience").then(
+    (mod) => mod.ReservationExperience
+  )
+);
+const LocationSection = dynamic(() =>
+  import("@/components/LocationSection").then((mod) => mod.LocationSection)
+);
+
+export const revalidate = 300;
 
 export default async function HomePage() {
   const [
     settings,
     heroSlides,
-    signatureDishes,
     categories,
     items,
     testimonials,
@@ -35,107 +50,119 @@ export default async function HomePage() {
   ] = await Promise.all([
     getSiteSettings(),
     getHeroSlides(),
-    getSignatureDishes(),
     getMenuCategories(),
     getMenuItems(),
     getTestimonials(),
     getFaqs(),
   ]);
 
+  const signatureDishes = items.filter((d) => d.isSignature).slice(0, 4);
+
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <PublicShell settings={settings}>
       <StructuredData
         settings={settings}
         categories={categories}
         items={items}
         faqs={faqs}
+        testimonials={testimonials}
+        itemList={signatureDishes.map((d) => ({
+          name: `${d.name} (${d.nameKo})`,
+          url: `/menu?category=${d.categorySlug}`,
+        }))}
         breadcrumbs={[{ name: "Home", url: "/" }]}
+        includeVideos={Boolean(getVerifiedVideoUrl(settings.videoUrls?.heroCinematic))}
       />
 
-      <Navbar phone={settings.phone} phoneHref={settings.phoneHref} />
+      <HeroCarousel
+        slides={heroSlides}
+        defaultVideoUrl={settings.videoUrls?.heroCinematic}
+      />
 
-      <main className="flex-1">
-        <HeroCarousel slides={heroSlides} />
+      <SignatureDishes
+        dishes={signatureDishes}
+        signatureVideoUrl={settings.videoUrls?.signatureCraft}
+      />
 
-        <SignatureDishes dishes={signatureDishes} />
+      <CravingConcierge items={items} />
 
-        <CulinaryPillars />
+      <CulinaryPillars />
 
-        <MenuShowcase categories={categories} items={items} />
+      <MenuShowcase categories={categories} items={items} />
 
-        <StorySection />
+      <StorySection />
 
-        <TestimonialsSection
-          testimonials={testimonials}
-          rating={settings.rating}
-        />
+      <TestimonialsSection
+        testimonials={testimonials}
+        rating={settings.rating}
+      />
 
-        {/* Inline Reservations Section (SXO Conversion Band) */}
-        <section
-          id="reserve"
-          aria-labelledby="reserve-heading"
-          className="bg-white py-20 sm:py-24 border-b border-[#E5E2DC]"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-              <div className="lg:col-span-5 space-y-5">
-                <p
-                  lang="ko"
-                  className="font-[family-name:var(--font-noto-serif-kr)] text-xs tracking-[0.24em] text-[#9A742B]"
-                >
-                  예약 안내 · RESERVATIONS
+      {/* Inline Reservations Section with Interactive 3D Seating Explorer */}
+      <section
+        id="reserve"
+        aria-labelledby="reserve-heading"
+        className="cinema-defer border-t border-[#E8C476]/14 bg-[#09090D] py-20 sm:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-5 space-y-5">
+              <p
+                lang="ko"
+                className="font-[family-name:var(--font-noto-serif-kr)] text-xs tracking-[0.24em] text-[#E8C476]"
+              >
+                예약 안내 · RESERVATIONS
+              </p>
+              <h2
+                id="reserve-heading"
+                className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#F5F1E8]"
+              >
+                Book Your Table in Dorobanți
+              </h2>
+              <p className="aeo-speakable text-sm sm:text-base leading-relaxed text-[#A1A1AA]">
+                Reserve an intimate dinner table, a sizzling Korean B.B.Q feast, or
+                front-row seats at our Sushi Bar on Strada Grigore Alexandrescu 106A.
+                Instant confirmation codes with zero booking fees.
+              </p>
+
+              <div className="rounded-sm border border-[#E8C476]/20 bg-[#111117] p-6 space-y-3 text-sm">
+                <p className="font-semibold text-[#F5F1E8]">
+                  Prefer to book by phone or for 8+ guests?
                 </p>
-                <h2
-                  id="reserve-heading"
-                  className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#141416]"
-                >
-                  Book Your Table in Dorobanți
-                </h2>
-                <p className="text-sm sm:text-base leading-relaxed text-[#52525B]">
-                  Reserve an intimate dinner table, a Korean B.B.Q feast with friends, or
-                  seats at our Sushi Bar. Instant confirmation with zero booking fees.
+                <p className="text-[#A1A1AA]">
+                  Call our host desk directly at{" "}
+                  <a
+                    href={settings.phoneHref}
+                    className="font-semibold text-[#F5D993] underline decoration-[#E8C476]/50 underline-offset-4 tabular-nums"
+                  >
+                    {settings.phone}
+                  </a>
+                  .
                 </p>
-
-                <div className="rounded-sm border border-[#E5E2DC] bg-[#FAF8F4] p-6 space-y-3 text-sm">
-                  <p className="font-semibold text-[#141416]">
-                    Prefer to book by phone or for 8+ guests?
-                  </p>
-                  <p className="text-[#52525B]">
-                    Call our host desk directly at{" "}
-                    <a
-                      href={settings.phoneHref}
-                      className="font-semibold text-[#141416] underline decoration-[#D4AF6A] underline-offset-4"
-                    >
-                      {settings.phone}
-                    </a>
-                    .
-                  </p>
-                  <p className="text-xs text-[#71717A]">
-                    {settings.hoursWeekday} · {settings.hoursSunday}
-                  </p>
-                </div>
-
-                <Link
-                  href="/reservations"
-                  className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#8E6B23] hover:text-[#141416] transition-colors"
-                >
-                  Open dedicated reservations page →
-                </Link>
+                <p className="text-xs text-[#8E8E93]">
+                  {settings.hoursWeekday} · {settings.hoursSunday}
+                </p>
               </div>
 
-              <div className="lg:col-span-7">
-                <ReservationForm />
-              </div>
+              <TransitionLink
+                href="/reservations"
+                className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#E8C476] hover:text-[#F5D993] transition-colors"
+              >
+                Open dedicated reservations page →
+              </TransitionLink>
+            </div>
+
+            <div className="lg:col-span-7">
+              <Suspense fallback={<ReservationForm />}>
+                <ReservationExperience />
+              </Suspense>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <LocationSection settings={settings} />
+      <LocationSection settings={settings} />
 
-        <FaqSection faqs={faqs} />
-      </main>
-
-      <Footer settings={settings} logoUrl={settings.logoUrl} />
-    </div>
+      <FaqSection faqs={faqs} />
+    </PublicShell>
   );
 }

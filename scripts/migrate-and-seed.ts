@@ -1,6 +1,7 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import { randomBytes, scryptSync } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 
 const connectionString =
@@ -21,6 +22,12 @@ interface ManifestAsset {
   height: number;
   format: string;
   alt: string;
+}
+
+function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
 }
 
 function loadManifest(): Record<string, ManifestAsset> {
@@ -60,7 +67,6 @@ async function runMigrations() {
     .filter((line) => !line.trimStart().startsWith("--"))
     .join("\n");
 
-  // Split into individual DDL statements safely
   const statements = cleanedSql
     .split(/;\s*(?:\r?\n|$)/)
     .map((s) => s.trim())
@@ -70,6 +76,21 @@ async function runMigrations() {
     await sql.query(stmt);
   }
   console.log(`Applied ${statements.length} schema statements.`);
+}
+
+async function seedAdminConfig() {
+  const adminPathRaw = (process.env.ADMIN_PATH || "/admin").trim().toLowerCase();
+  const adminPath = adminPathRaw.startsWith("/") ? adminPathRaw.replace(/\/+$/, "") || "/admin" : `/${adminPathRaw}`;
+  const username = (process.env.ADMIN_USERNAME || "dami-admin").trim();
+  const password = process.env.ADMIN_PASSWORD || "DamiAdmin#2026!";
+  const passwordHash = hashPassword(password);
+
+  await sql`
+    INSERT INTO cms_admin_config (id, admin_path, username, password_hash, session_version, updated_at)
+    VALUES (1, ${adminPath}, ${username}, ${passwordHash}, 1, NOW())
+    ON CONFLICT (id) DO NOTHING
+  `;
+  console.log("Ensured cms_admin_config is initialized (existing runtime config preserved).");
 }
 
 async function seedData() {
@@ -90,7 +111,7 @@ async function seedData() {
     console.log(`Synced media_asset: ${key}`);
   }
 
-  // 2. Seed site_settings
+  // 2. Seed site_settings (preserve CMS edits if already present, only backfill videoUrls/logoUrl)
   const logoAsset = assetUrl(manifest, "dami-logo", "/images/dami-logo.png");
   const restaurantProfile = {
     brandName: "DAMI",
@@ -112,13 +133,18 @@ async function seedData() {
     coordinates: { lat: 44.451934, lng: 26.0982053 },
     priceRange: "$$",
     logoUrl: logoAsset.url,
+    videoUrls: {
+      heroCinematic: "/videos/dami-hero-cinematic.mp4",
+      locationMapTour: "/videos/dami-location-map-tour.mp4",
+      signatureCraft: "/videos/dami-signature-craft.mp4",
+    },
   };
 
   await sql`
     INSERT INTO site_settings (key, value, updated_at)
     VALUES ('restaurant_profile', ${JSON.stringify(restaurantProfile)}::jsonb, NOW())
     ON CONFLICT (key) DO UPDATE SET
-      value = EXCLUDED.value,
+      value = ${JSON.stringify(restaurantProfile)}::jsonb || site_settings.value || jsonb_build_object('videoUrls', COALESCE(site_settings.value->'videoUrls', ${JSON.stringify(restaurantProfile.videoUrls)}::jsonb)),
       updated_at = NOW()
   `;
 
@@ -126,6 +152,9 @@ async function seedData() {
   const heroBibimbap = assetUrl(manifest, "hero-bibimbap", "/images/hero-bibimbap.jpg");
   const heroKbbq = assetUrl(manifest, "hero-kbbq", "/images/hero-kbbq.jpg");
   const heroSushi = assetUrl(manifest, "hero-sushi", "/images/hero-sushi.jpg");
+  const posterHero = assetUrl(manifest, "poster-hero", "/images/videos/poster-hero.jpg");
+  const posterLocation = assetUrl(manifest, "poster-location", "/images/videos/poster-location.jpg");
+  const posterSignature = assetUrl(manifest, "poster-signature", "/images/videos/poster-signature.jpg");
 
   const slides = [
     {
@@ -140,6 +169,8 @@ async function seedData() {
       cloudinaryPublicId: heroBibimbap.publicId,
       imageUrl: heroBibimbap.url,
       imageAlt: heroBibimbap.alt,
+      videoUrl: "/videos/dami-hero-cinematic.mp4",
+      posterUrl: heroBibimbap.url || posterHero.url,
       sortOrder: 1,
     },
     {
@@ -154,6 +185,8 @@ async function seedData() {
       cloudinaryPublicId: heroKbbq.publicId,
       imageUrl: heroKbbq.url,
       imageAlt: heroKbbq.alt,
+      videoUrl: "/videos/dami-signature-craft.mp4",
+      posterUrl: heroKbbq.url || posterSignature.url,
       sortOrder: 2,
     },
     {
@@ -168,6 +201,8 @@ async function seedData() {
       cloudinaryPublicId: heroSushi.publicId,
       imageUrl: heroSushi.url,
       imageAlt: heroSushi.alt,
+      videoUrl: "/videos/dami-location-map-tour.mp4",
+      posterUrl: heroSushi.url || posterLocation.url,
       sortOrder: 3,
     },
   ];
@@ -176,30 +211,23 @@ async function seedData() {
     await sql`
       INSERT INTO hero_slides (
         slug, eyebrow_ko, title, subtitle, description, cta_label, cta_href,
-        cloudinary_public_id, image_url, image_alt, sort_order, is_active, updated_at
+        cloudinary_public_id, image_url, image_alt, video_url, poster_url,
+        sort_order, is_active, updated_at
       )
       VALUES (
         ${s.slug}, ${s.eyebrowKo}, ${s.title}, ${s.subtitle}, ${s.description},
         ${s.ctaLabel}, ${s.ctaHref}, ${s.cloudinaryPublicId}, ${s.imageUrl},
-        ${s.imageAlt}, ${s.sortOrder}, TRUE, NOW()
+        ${s.imageAlt}, ${s.videoUrl}, ${s.posterUrl}, ${s.sortOrder}, TRUE, NOW()
       )
       ON CONFLICT (slug) DO UPDATE SET
-        eyebrow_ko = EXCLUDED.eyebrow_ko,
-        title = EXCLUDED.title,
-        subtitle = EXCLUDED.subtitle,
-        description = EXCLUDED.description,
-        cta_label = EXCLUDED.cta_label,
-        cta_href = EXCLUDED.cta_href,
-        cloudinary_public_id = EXCLUDED.cloudinary_public_id,
-        image_url = EXCLUDED.image_url,
-        image_alt = EXCLUDED.image_alt,
-        sort_order = EXCLUDED.sort_order,
-        is_active = TRUE,
+        video_url = COALESCE(hero_slides.video_url, EXCLUDED.video_url),
+        poster_url = COALESCE(hero_slides.poster_url, EXCLUDED.poster_url),
+        cloudinary_public_id = COALESCE(hero_slides.cloudinary_public_id, EXCLUDED.cloudinary_public_id),
         updated_at = NOW()
     `;
   }
 
-  // 4. Seed menu_categories
+  // 4. Seed menu_categories (ON CONFLICT DO NOTHING so CMS edits persist)
   const categories = [
     {
       slug: "korean-bbq",
@@ -254,29 +282,24 @@ async function seedData() {
 
   const categoryMap = new Map<string, number>();
   for (const c of categories) {
-    const rows = await sql`
+    await sql`
       INSERT INTO menu_categories (slug, name, name_ko, description, sort_order, is_active, updated_at)
       VALUES (${c.slug}, ${c.name}, ${c.nameKo}, ${c.description}, ${c.sortOrder}, TRUE, NOW())
-      ON CONFLICT (slug) DO UPDATE SET
-        name = EXCLUDED.name,
-        name_ko = EXCLUDED.name_ko,
-        description = EXCLUDED.description,
-        sort_order = EXCLUDED.sort_order,
-        is_active = TRUE,
-        updated_at = NOW()
-      RETURNING id
+      ON CONFLICT (slug) DO NOTHING
     `;
-    categoryMap.set(c.slug, rows[0].id as number);
+    const rows = await sql`SELECT id FROM menu_categories WHERE slug = ${c.slug} LIMIT 1`;
+    if (rows[0]) {
+      categoryMap.set(c.slug, rows[0].id as number);
+    }
   }
 
-  // 5. Seed menu_items (4 signatures + 20 full menu items = 24 items)
+  // 5. Seed menu_items (ON CONFLICT DO NOTHING so CMS edits persist)
   const dishKimchiJjigae = assetUrl(manifest, "dish-kimchi-jjigae", "/images/dish-kimchi-jjigae.jpg");
   const dishBulgogi = assetUrl(manifest, "dish-bulgogi", "/images/dish-bulgogi.jpg");
   const dishSushi = assetUrl(manifest, "dish-sushi-platter", "/images/dish-sushi-platter.jpg");
   const dishTteokbokki = assetUrl(manifest, "dish-tteokbokki", "/images/dish-tteokbokki.jpg");
 
   const items = [
-    // Signature 4 (featured on homepage 4-column circular showcase)
     {
       categorySlug: "soups-stews",
       slug: "kimchi-jjigae",
@@ -333,8 +356,6 @@ async function seedData() {
       asset: dishTteokbokki,
       sortOrder: 4,
     },
-
-    // Korean B.B.Q
     {
       categorySlug: "korean-bbq",
       slug: "samgyeopsal-bbq-set",
@@ -377,8 +398,6 @@ async function seedData() {
       asset: null,
       sortOrder: 7,
     },
-
-    // Bibimbap & Rice
     {
       categorySlug: "bibimbap-rice",
       slug: "dolsot-bibimbap",
@@ -421,8 +440,6 @@ async function seedData() {
       asset: null,
       sortOrder: 10,
     },
-
-    // Soups & Stews
     {
       categorySlug: "soups-stews",
       slug: "sundubu-jjigae",
@@ -465,8 +482,6 @@ async function seedData() {
       asset: null,
       sortOrder: 13,
     },
-
-    // Sushi Bar
     {
       categorySlug: "sushi-bar",
       slug: "salmon-sashimi-8pcs",
@@ -523,8 +538,6 @@ async function seedData() {
       asset: null,
       sortOrder: 17,
     },
-
-    // Starters & Street
     {
       categorySlug: "starters-street",
       slug: "mandu-gyoza-8pcs",
@@ -567,8 +580,6 @@ async function seedData() {
       asset: null,
       sortOrder: 20,
     },
-
-    // Lunch Specials
     {
       categorySlug: "lunch-specials",
       slug: "dami-korean-dosirak-lunch",
@@ -597,8 +608,6 @@ async function seedData() {
       asset: null,
       sortOrder: 22,
     },
-
-    // Drinks & Soju
     {
       categorySlug: "drinks-soju",
       slug: "chum-churum-soju",
@@ -646,26 +655,11 @@ async function seedData() {
         ${item.asset?.publicId ?? null}, ${item.asset?.url ?? null}, ${item.asset?.alt ?? null},
         ${item.sortOrder}, NOW()
       )
-      ON CONFLICT (slug) DO UPDATE SET
-        category_id = EXCLUDED.category_id,
-        name = EXCLUDED.name,
-        name_ko = EXCLUDED.name_ko,
-        description = EXCLUDED.description,
-        price_ron = EXCLUDED.price_ron,
-        weight_grams = EXCLUDED.weight_grams,
-        spice_level = EXCLUDED.spice_level,
-        dietary_tags = EXCLUDED.dietary_tags,
-        is_signature = EXCLUDED.is_signature,
-        is_available = TRUE,
-        cloudinary_public_id = COALESCE(EXCLUDED.cloudinary_public_id, menu_items.cloudinary_public_id),
-        image_url = COALESCE(EXCLUDED.image_url, menu_items.image_url),
-        image_alt = COALESCE(EXCLUDED.image_alt, menu_items.image_alt),
-        sort_order = EXCLUDED.sort_order,
-        updated_at = NOW()
+      ON CONFLICT (slug) DO NOTHING
     `;
   }
 
-  // 6. Seed testimonials (replace safely if empty or match author)
+  // 6. Seed testimonials
   const existingTestimonials = await sql`SELECT COUNT(*)::int AS cnt FROM testimonials`;
   if ((existingTestimonials[0].cnt as number) === 0) {
     const reviews = [
@@ -722,7 +716,7 @@ async function seedData() {
       {
         question: "Where is Dami Korean Kitchen & Sushi located in Bucharest?",
         answer:
-          "Dami is located at Strada Grigore Alexandrescu 106A, Sector 1, in the Dorobanți / Piața Victoriei area of central Bucharest, Romania.",
+          "Dami is located at Strada Grigore Alexandrescu 106A, Sector 1, in the Dorobanți / Piața Victoriei area of central Bucharest, Romania — a 6-minute walk from Piața Victoriei Metro (M1/M2).",
         category: "location",
         sortOrder: 1,
       },
@@ -776,6 +770,7 @@ async function seedData() {
 
 async function main() {
   await runMigrations();
+  await seedAdminConfig();
   await seedData();
 }
 

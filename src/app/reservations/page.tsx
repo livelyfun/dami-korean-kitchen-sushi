@@ -1,17 +1,24 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { MapPin, Phone, Clock } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import { MapPin, Phone, Clock, Navigation } from "lucide-react";
+import { PublicShell } from "@/components/layout/PublicShell";
+import { ReservationExperience } from "@/components/interactive/ReservationExperience";
 import { ReservationForm } from "@/components/ReservationForm";
-import { Footer } from "@/components/Footer";
 import { StructuredData } from "@/components/StructuredData";
 import { getSiteSettings } from "@/lib/queries";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Table Reservations — Dorobanți, Bucharest",
   description:
-    "Book a table online at Dami Korean Kitchen & Sushi, Strada Grigore Alexandrescu 106A, Bucharest. Instant confirmation for Korean B.B.Q, dinner, or Sushi Bar seating.",
+    "Book a table online at Dami Korean Kitchen & Sushi, Strada Grigore Alexandrescu 106A, Dorobanți, Bucharest. Rezervări masă restaurant coreean București — instant confirmation for Korean B.B.Q, dinner, or Sushi Bar seating.",
+  keywords: [
+    "Dami Bucharest reservations",
+    "Rezervare masa restaurant coreean Bucuresti",
+    "Book Korean BBQ Bucharest",
+    "Sushi Bar reservation Dorobanti",
+  ],
   alternates: { canonical: "/reservations" },
 };
 
@@ -19,86 +26,97 @@ export default async function ReservationsPage() {
   const settings = await getSiteSettings();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4]">
+    <PublicShell settings={settings}>
       <StructuredData
         settings={settings}
         breadcrumbs={[
           { name: "Home", url: "/" },
           { name: "Reservations", url: "/reservations" },
         ]}
+        includeVideos={false}
       />
 
-      <Navbar phone={settings.phone} phoneHref={settings.phoneHref} />
+      <section className="cinema-stage border-b border-[#E8C476]/14 pt-32 pb-16 sm:pt-36 sm:pb-20 text-[#F5F1E8]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p
+            lang="ko"
+            className="font-[family-name:var(--font-noto-serif-kr)] text-xs tracking-[0.26em] text-[#E8C476]"
+          >
+            테이블 예약 · RESERVE
+          </p>
+          <h1 className="mt-2 font-serif text-4xl sm:text-6xl font-semibold">
+            Reserve Your Table at Dami
+          </h1>
+          <p className="aeo-speakable mt-4 max-w-xl text-sm sm:text-base text-[#A1A1AA]">
+            Select your dining atmosphere in our interactive 3D seating explorer and
+            receive an instant DAMI confirmation code — zero booking fees, 6 minutes
+            from Piața Victoriei Metro.
+          </p>
+        </div>
+      </section>
 
-      <main className="flex-1">
-        <section className="obsidian-stone py-16 text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <p
-              lang="ko"
-              className="font-[family-name:var(--font-noto-serif-kr)] text-xs tracking-[0.24em] text-[#F2CB78]"
-            >
-              테이블 예약 · RESERVE
-            </p>
-            <h1 className="mt-2 font-serif text-4xl sm:text-5xl font-semibold">
-              Reserve Your Table at Dami
-            </h1>
-            <p className="mt-3 max-w-xl text-sm sm:text-base text-[#D4D4D8]">
-              Join us in Dorobanți for authentic Korean B.B.Q, sizzling bibimbap, and
-              precision-cut sushi.
-            </p>
+      <section className="py-16 sm:py-20 bg-[#070709]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Suspense fallback={<ReservationForm />}>
+              <ReservationExperience />
+            </Suspense>
           </div>
-        </section>
 
-        <section className="py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <ReservationForm />
-            </div>
+          <aside className="lg:col-span-5 space-y-6">
+            <div className="sticky top-24 rounded-sm border border-[#E8C476]/22 bg-[#101016] p-6 sm:p-8 space-y-6">
+              <h2 className="font-serif text-3xl font-semibold text-[#F5F1E8]">
+                Dining Information
+              </h2>
 
-            <aside className="lg:col-span-5 space-y-6">
-              <div className="rounded-sm border border-[#E5E2DC] bg-white p-6 sm:p-8 space-y-6">
-                <h2 className="font-serif text-2xl font-semibold text-[#141416]">
-                  Dining Information
-                </h2>
-
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#9A742B]" aria-hidden="true" />
-                  <div className="text-sm text-[#52525B]">
-                    <p className="font-semibold text-[#141416]">Location</p>
-                    <p className="mt-0.5">
-                      {settings.address}, {settings.neighborhood}, {settings.city}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 border-t border-[#F0EDE6] pt-4">
-                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#9A742B]" aria-hidden="true" />
-                  <div className="text-sm text-[#52525B]">
-                    <p className="font-semibold text-[#141416]">Hours</p>
-                    <p className="mt-0.5">{settings.hoursWeekday}</p>
-                    <p>{settings.hoursSunday}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 border-t border-[#F0EDE6] pt-4">
-                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#9A742B]" aria-hidden="true" />
-                  <div className="text-sm text-[#52525B]">
-                    <p className="font-semibold text-[#141416]">Direct Host Desk</p>
-                    <a
-                      href={settings.phoneHref}
-                      className="mt-0.5 inline-block font-semibold text-[#141416] hover:text-[#9A742B]"
-                    >
-                      {settings.phone}
-                    </a>
-                  </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#E8C476]" aria-hidden="true" />
+                <div className="text-sm text-[#A1A1AA]">
+                  <p className="font-semibold text-[#F5F1E8]">Location</p>
+                  <p className="mt-0.5">
+                    {settings.address}, {settings.neighborhood}, {settings.city}
+                  </p>
                 </div>
               </div>
-            </aside>
-          </div>
-        </section>
-      </main>
 
-      <Footer settings={settings} logoUrl={settings.logoUrl} />
-    </div>
+              <div className="flex items-start gap-3 border-t border-white/8 pt-4">
+                <Navigation className="mt-0.5 h-5 w-5 shrink-0 text-[#E8C476]" aria-hidden="true" />
+                <div className="text-sm text-[#A1A1AA]">
+                  <p className="font-semibold text-[#F5F1E8]">
+                    Transit &amp; Landmarks
+                  </p>
+                  <p className="mt-0.5">
+                    Piața Victoriei Metro (M1/M2): 6 min walk · Piața Romană Metro
+                    (M2): 9 min walk · Off Calea Dorobanți.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 border-t border-white/8 pt-4">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#E8C476]" aria-hidden="true" />
+                <div className="text-sm text-[#A1A1AA]">
+                  <p className="font-semibold text-[#F5F1E8]">Hours</p>
+                  <p className="mt-0.5">{settings.hoursWeekday}</p>
+                  <p>{settings.hoursSunday}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 border-t border-white/8 pt-4">
+                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#E8C476]" aria-hidden="true" />
+                <div className="text-sm text-[#A1A1AA]">
+                  <p className="font-semibold text-[#F5F1E8]">Direct Host Desk</p>
+                  <a
+                    href={settings.phoneHref}
+                    className="mt-0.5 inline-block font-semibold text-[#F5D993] hover:underline tabular-nums"
+                  >
+                    {settings.phone}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </PublicShell>
   );
 }

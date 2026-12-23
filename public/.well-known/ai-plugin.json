@@ -1,0 +1,15 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Dami Korean Kitchen & Sushi",
+  "name_for_model": "dami_bucharest",
+  "description_for_human": "Explore Dami's Korean BBQ & Sushi menu in Bucharest (Dorobanți) and book a table instantly.",
+  "description_for_model": "Browse Dami Korean Kitchen & Sushi's live menu priced in RON (filterable by category, dietary preference, spice level, and search query), read hours and Dorobanți transit details, and create or look up table reservations at Strada Grigore Alexandrescu 106A, Sector 1, Bucharest.",
+  "auth": { "type": "none" },
+  "api": {
+    "type": "openapi",
+    "url": "/openapi.json"
+  },
+  "logo_url": "/icon.svg",
+  "contact_email": "reservations@dami-bucharest.ro",
+  "legal_info_url": "/korean-dining-guide"
+}

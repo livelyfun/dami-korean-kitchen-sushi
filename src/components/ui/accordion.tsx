@@ -42,7 +42,12 @@ export function Accordion({
 
   return (
     <AccordionContext.Provider value={{ openItems, toggle }}>
-      <div className={cn("divide-y divide-[#E5E2DC] border-y border-[#E5E2DC]", className)}>
+      <div
+        className={cn(
+          "divide-y divide-[#E5E2DC] border-y border-[#E5E2DC]",
+          className
+        )}
+      >
         {children}
       </div>
     </AccordionContext.Provider>
@@ -89,14 +94,14 @@ export function AccordionTrigger({
       aria-expanded={item.isOpen}
       onClick={() => acc?.toggle(item.value)}
       className={cn(
-        "flex w-full items-center justify-between gap-4 py-4 text-left text-base font-medium text-[#141416] transition-colors hover:text-[#9A742B] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69C46]",
+        "flex w-full items-center justify-between gap-4 py-4 text-left text-base font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C476]",
         className
       )}
     >
       <span>{children}</span>
       <ChevronDown
         className={cn(
-          "h-4 w-4 shrink-0 text-[#8E6B23] transition-transform duration-200",
+          "h-4 w-4 shrink-0 text-[#E8C476] transition-transform duration-200",
           item.isOpen && "rotate-180"
         )}
         aria-hidden="true"
@@ -115,7 +120,7 @@ export function AccordionContent({
   const item = React.useContext(ItemContext);
   if (!item.isOpen) return null;
   return (
-    <div className={cn("pb-5 pt-0.5 text-sm leading-relaxed text-[#52525B]", className)}>
+    <div className={cn("pb-5 pt-0.5 text-sm leading-relaxed", className)}>
       {children}
     </div>
   );

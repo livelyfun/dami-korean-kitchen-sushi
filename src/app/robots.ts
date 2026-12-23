@@ -1,18 +1,42 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/site-url";
+
+const PUBLIC_ALLOW = [
+  "/",
+  "/menu",
+  "/reservations",
+  "/korean-bbq-bucharest",
+  "/sushi-bar-dorobanti",
+  "/lunch-special",
+  "/korean-dining-guide",
+  "/llms.txt",
+  "/llms-full.txt",
+  "/openapi.json",
+];
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dami-bucharest.ro";
+  const baseUrl = getSiteUrl();
 
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/menu", "/reservations", "/llms.txt"],
-        disallow: ["/api/"],
+        allow: PUBLIC_ALLOW,
+        disallow: ["/api/", "/cms-internal/"],
       },
       {
-        userAgent: ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"],
-        allow: ["/", "/menu", "/reservations", "/llms.txt"],
+        userAgent: [
+          "GPTBot",
+          "OAI-SearchBot",
+          "ChatGPT-User",
+          "ClaudeBot",
+          "anthropic-ai",
+          "PerplexityBot",
+          "Google-Extended",
+          "Applebot-Extended",
+        ],
+        allow: PUBLIC_ALLOW,
+        disallow: ["/api/", "/cms-internal/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

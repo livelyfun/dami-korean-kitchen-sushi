@@ -70,5 +70,59 @@
     "height": 1024,
     "format": "jpg",
     "alt": "Spicy Gochujang Tteokbokki rice cakes with soft egg and sesame in a matte black ceramic bowl"
+  },
+  "poster-hero": {
+    "publicId": "dami/poster-hero",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797863586/dami/poster-hero.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/poster-hero",
+    "width": 1280,
+    "height": 720,
+    "format": "jpg",
+    "alt": "Dami Korean Kitchen & Sushi Cinematic Hero Showcase Poster"
+  },
+  "poster-location": {
+    "publicId": "dami/poster-location",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797863587/dami/poster-location.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/poster-location",
+    "width": 1280,
+    "height": 720,
+    "format": "jpg",
+    "alt": "Dami Bucharest Dorobanti Google Maps Location Tour Poster"
+  },
+  "poster-signature": {
+    "publicId": "dami/poster-signature",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797863587/dami/poster-signature.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/poster-signature",
+    "width": 1280,
+    "height": 720,
+    "format": "jpg",
+    "alt": "Dami Signature Dishes Culinary Craft Film Poster"
+  },
+  "maps-interior": {
+    "publicId": "dami/maps-interior",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797863589/dami/maps-interior.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/maps-interior",
+    "width": 897,
+    "height": 1000,
+    "format": "jpg",
+    "alt": "Interior dining room of Dami Korean Kitchen & Sushi in Dorobanti, Bucharest"
+  },
+  "maps-table-spread": {
+    "publicId": "dami/maps-table-spread",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797863590/dami/maps-table-spread.jpg",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/maps-table-spread",
+    "width": 1600,
+    "height": 901,
+    "format": "jpg",
+    "alt": "Kimchi Jjigae, Kimchi Bokkeumbap, and Korean Banchan served at Dami Bucharest"
+  },
+  "maps-pin-street": {
+    "publicId": "dami/maps-pin-street",
+    "secureUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/v1797863594/dami/maps-pin-street.png",
+    "optimizedUrl": "https://res.cloudinary.com/m2ns7bvs/image/upload/f_auto,q_auto,dpr_auto/dami/maps-pin-street",
+    "width": 1280,
+    "height": 720,
+    "format": "png",
+    "alt": "Google Maps pin for Dami on Strada Grigore Alexandrescu 106A, Bucharest"
   }
 }

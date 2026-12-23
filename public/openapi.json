@@ -1,0 +1,301 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dami Korean Kitchen & Sushi Public API",
+    "version": "1.1.0",
+    "summary": "Public menu discovery, restaurant info, and instant table reservations API for Dami Korean Kitchen & Sushi (Bucharest, Dorobanți).",
+    "description": "Machine-readable public API enabling AI agents, assistants, and web clients to browse live menu items in Romanian Leu (RON), fetch restaurant hours/location metadata, and create or look up table reservations at Strada Grigore Alexandrescu 106A, Sector 1, Bucharest.",
+    "contact": {
+      "name": "Dami Host Desk",
+      "email": "reservations@dami-bucharest.ro"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://dami-bucharest.ro",
+      "description": "Default production placeholder (replace via NEXT_PUBLIC_SITE_URL when custom domain is active)"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    { "name": "Menu", "description": "Live restaurant categories and dishes in RON" },
+    { "name": "Reservations", "description": "Instant zero-fee table bookings and confirmation lookups" },
+    { "name": "Site", "description": "Restaurant NAP, coordinates, hours, testimonials, and FAQs" },
+    { "name": "Health", "description": "Database and media configuration health probe" }
+  ],
+  "paths": {
+    "/api/menu": {
+      "get": {
+        "operationId": "listMenu",
+        "tags": ["Menu"],
+        "summary": "List and filter Dami menu items",
+        "description": "Returns active menu categories and available dishes priced in RON. Supports category, dietary, spice, keyword search, sorting, and optional pagination.",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Filter by category slug (e.g. korean-bbq, sushi-bar, lunch-specials, soups-stews, bibimbap-rice, starters-street, drinks-soju) or 'all'.",
+            "schema": { "type": "string" },
+            "example": "korean-bbq"
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "description": "Set to 'true' to return only chef signature dishes.",
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "dietary",
+            "in": "query",
+            "description": "Case-insensitive dietary substring filter (e.g. Vegetarian, Vegan, Gluten-Free).",
+            "schema": { "type": "string" },
+            "example": "Vegetarian"
+          },
+          {
+            "name": "spice",
+            "in": "query",
+            "description": "Filter by spice tier ('mild' = 0–1, 'medium' = 2, 'hot' = 2–3) or exact integer 0–3.",
+            "schema": { "type": "string", "enum": ["all", "mild", "medium", "hot", "0", "1", "2", "3"] }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Search dish name (English or Hangul), description, or category name.",
+            "schema": { "type": "string" },
+            "example": "bulgogi"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort order for returned items.",
+            "schema": { "type": "string", "enum": ["featured", "price-asc", "price-desc"], "default": "featured" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "1-based page number. Supplying page or limit enables paginated envelope.",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page (1–50).",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 8 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Menu categories and matching items.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "categories": [{ "id": 1, "slug": "korean-bbq", "name": "Korean B.B.Q", "nameKo": "코리안 바비큐" }],
+                  "items": [
+                    {
+                      "id": 1,
+                      "categorySlug": "korean-bbq",
+                      "slug": "beef-bulgogi",
+                      "name": "Beef Bulgogi",
+                      "nameKo": "소불고기",
+                      "priceRon": 79,
+                      "weightGrams": 380,
+                      "spiceLevel": 0,
+                      "dietaryTags": ["Chef's Classic"]
+                    }
+                  ],
+                  "count": 1,
+                  "meta": { "currency": "RON", "docs": "/openapi.json" }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server or database error.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgentError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations": {
+      "post": {
+        "operationId": "createReservation",
+        "tags": ["Reservations"],
+        "summary": "Create a table reservation",
+        "description": "Books a table at Dami Korean Kitchen & Sushi and returns an instant confirmation code (DAMI-XXXXXX) with zero booking fees. For parties over 20 guests, call +40 770 282 015.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReservationInput" },
+              "example": {
+                "guestName": "Elena Popescu",
+                "guestEmail": "elena@example.com",
+                "guestPhone": "+40 770 123 456",
+                "partySize": 4,
+                "reservationDate": "2026-12-28",
+                "reservationTime": "19:30",
+                "seatingPreference": "Korean BBQ Table",
+                "specialRequests": "Vegetarian bibimbap option for one guest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reservation created successfully.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "ok": true,
+                  "reservation": {
+                    "confirmationCode": "DAMI-A1B2C3",
+                    "guestName": "Elena Popescu",
+                    "partySize": 4,
+                    "reservationDate": "2026-12-28",
+                    "reservationTime": "19:30",
+                    "seatingPreference": "Korean BBQ Table",
+                    "status": "confirmed"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed. Inspect `issues` and `hint` to correct input and retry.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgentError" },
+                "example": {
+                  "ok": false,
+                  "code": "VALIDATION_ERROR",
+                  "error": "Validation failed",
+                  "hint": "Check field errors in `issues`. Dates must be valid YYYY-MM-DD, times 24-hour HH:MM, partySize 1–20, and seatingPreference one of the four documented zones.",
+                  "docs": "/openapi.json",
+                  "issues": { "reservationTime": ["Select a valid 24-hour reservation time (HH:MM)."] }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgentError" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "lookupReservation",
+        "tags": ["Reservations"],
+        "summary": "Look up a reservation by confirmation code",
+        "description": "Retrieves non-sensitive booking summary details for a confirmation code (e.g. DAMI-A1B2C3).",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "description": "Case-insensitive reservation confirmation code (format DAMI-XXXXXX).",
+            "schema": { "type": "string", "pattern": "^[Dd][Aa][Mm][Ii]-[A-Fa-f0-9]{6}$" },
+            "example": "DAMI-A1B2C3"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation found."
+          },
+          "400": {
+            "description": "Missing `code` parameter.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgentError" }
+              }
+            }
+          },
+          "404": {
+            "description": "No reservation matched that confirmation code.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgentError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/site": {
+      "get": {
+        "operationId": "getSiteProfile",
+        "tags": ["Site"],
+        "summary": "Get restaurant settings, hero slides, testimonials, and FAQs",
+        "responses": {
+          "200": { "description": "Site profile payload." },
+          "500": { "description": "Server error." }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "tags": ["Health"],
+        "summary": "Check API and database readiness",
+        "responses": {
+          "200": { "description": "Service and database healthy." },
+          "500": { "description": "Database unreachable." }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ReservationInput": {
+        "type": "object",
+        "required": [
+          "guestName",
+          "guestEmail",
+          "guestPhone",
+          "partySize",
+          "reservationDate",
+          "reservationTime"
+        ],
+        "properties": {
+          "guestName": { "type": "string", "minLength": 2, "maxLength": 100 },
+          "guestEmail": { "type": "string", "format": "email" },
+          "guestPhone": { "type": "string", "minLength": 6, "maxLength": 30 },
+          "partySize": { "type": "integer", "minimum": 1, "maximum": 20 },
+          "reservationDate": { "type": "string", "format": "date", "example": "2026-12-28" },
+          "reservationTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "example": "19:30" },
+          "seatingPreference": {
+            "type": "string",
+            "enum": ["Indoor Dining", "Korean BBQ Table", "Sushi Counter", "Quiet Corner"],
+            "default": "Indoor Dining"
+          },
+          "specialRequests": { "type": "string", "maxLength": 500 }
+        }
+      },
+      "AgentError": {
+        "type": "object",
+        "required": ["ok", "error"],
+        "properties": {
+          "ok": { "type": "boolean", "const": false },
+          "code": { "type": "string", "example": "VALIDATION_ERROR" },
+          "error": { "type": "string" },
+          "hint": { "type": "string", "description": "Actionable recovery guidance for callers and AI agents." },
+          "docs": { "type": "string", "const": "/openapi.json" },
+          "issues": {
+            "type": "object",
+            "additionalProperties": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

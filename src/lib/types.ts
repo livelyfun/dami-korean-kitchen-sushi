@@ -1,3 +1,9 @@
+export interface SiteVideoUrls {
+  heroCinematic: string;
+  locationMapTour: string;
+  signatureCraft: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   tagline: string;
@@ -21,6 +27,7 @@ export interface SiteSettings {
   };
   priceRange: string;
   logoUrl?: string;
+  videoUrls?: SiteVideoUrls;
 }
 
 export interface HeroSlide {
@@ -35,7 +42,10 @@ export interface HeroSlide {
   cloudinaryPublicId: string | null;
   imageUrl: string;
   imageAlt: string;
+  videoUrl?: string | null;
+  posterUrl?: string | null;
   sortOrder: number;
+  isActive?: boolean;
 }
 
 export interface MenuCategory {
@@ -45,6 +55,7 @@ export interface MenuCategory {
   nameKo: string;
   description: string | null;
   sortOrder: number;
+  isActive?: boolean;
 }
 
 export interface MenuItem {
@@ -61,6 +72,7 @@ export interface MenuItem {
   spiceLevel: number;
   dietaryTags: string[];
   isSignature: boolean;
+  isAvailable?: boolean;
   cloudinaryPublicId: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
@@ -74,6 +86,8 @@ export interface Testimonial {
   rating: number;
   quote: string;
   visitType: string | null;
+  isFeatured?: boolean;
+  sortOrder?: number;
 }
 
 export interface FaqItem {
@@ -81,4 +95,33 @@ export interface FaqItem {
   question: string;
   answer: string;
   category: string;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface ReservationRecord {
+  id: number;
+  confirmationCode: string;
+  guestName: string;
+  guestEmail: string;
+  guestPhone: string;
+  partySize: number;
+  reservationDate: string;
+  reservationTime: string;
+  seatingPreference: string;
+  specialRequests: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface MediaAsset {
+  id: number;
+  cloudinaryPublicId: string;
+  secureUrl: string;
+  width: number | null;
+  height: number | null;
+  format: string | null;
+  altText: string;
+  folder: string;
+  createdAt: string;
 }

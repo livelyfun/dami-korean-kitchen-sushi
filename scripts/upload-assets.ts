@@ -70,9 +70,55 @@ const assetsToUpload = [
     publicId: "dish-tteokbokki",
     alt: "Spicy Gochujang Tteokbokki rice cakes with soft egg and sesame in a matte black ceramic bowl",
   },
+  {
+    key: "poster-hero",
+    file: "public/images/videos/poster-hero.jpg",
+    publicId: "poster-hero",
+    alt: "Dami Korean Kitchen & Sushi Cinematic Hero Showcase Poster",
+  },
+  {
+    key: "poster-location",
+    file: "public/images/videos/poster-location.jpg",
+    publicId: "poster-location",
+    alt: "Dami Bucharest Dorobanti Google Maps Location Tour Poster",
+  },
+  {
+    key: "poster-signature",
+    file: "public/images/videos/poster-signature.jpg",
+    publicId: "poster-signature",
+    alt: "Dami Signature Dishes Culinary Craft Film Poster",
+  },
+  {
+    key: "maps-interior",
+    file: "public/images/maps/maps-photo-5.jpg",
+    publicId: "maps-interior",
+    alt: "Interior dining room of Dami Korean Kitchen & Sushi in Dorobanti, Bucharest",
+  },
+  {
+    key: "maps-table-spread",
+    file: "public/images/maps/maps-photo-2.jpg",
+    publicId: "maps-table-spread",
+    alt: "Kimchi Jjigae, Kimchi Bokkeumbap, and Korean Banchan served at Dami Bucharest",
+  },
+  {
+    key: "maps-pin-street",
+    file: "public/images/maps/maps-pin-street-17z.png",
+    publicId: "maps-pin-street",
+    alt: "Google Maps pin for Dami on Strada Grigore Alexandrescu 106A, Bucharest",
+  },
 ];
 
 async function main() {
+  const manifestPath = path.resolve(process.cwd(), "scripts/cloudinary-manifest.json");
+  let existingManifest: Record<string, unknown> = {};
+  if (fs.existsSync(manifestPath)) {
+    try {
+      existingManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+    } catch {
+      existingManifest = {};
+    }
+  }
+
   const manifest: Record<
     string,
     {
@@ -84,7 +130,7 @@ async function main() {
       format: string;
       alt: string;
     }
-  > = {};
+  > = { ...(existingManifest as Record<string, never>) };
 
   for (const item of assetsToUpload) {
     const absPath = path.resolve(process.cwd(), item.file);
@@ -115,9 +161,8 @@ async function main() {
     console.log(`Uploaded ${item.key} -> ${res.public_id} (${res.width}x${res.height})`);
   }
 
-  const outPath = path.resolve(process.cwd(), "scripts/cloudinary-manifest.json");
-  fs.writeFileSync(outPath, JSON.stringify(manifest, null, 2));
-  console.log(`Saved Cloudinary manifest to ${outPath}`);
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  console.log(`Saved Cloudinary manifest to ${manifestPath}`);
 }
 
 main().catch((err) => {

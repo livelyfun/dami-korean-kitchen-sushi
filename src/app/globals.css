@@ -6,6 +6,7 @@
   --font-kr: var(--font-noto-serif-kr), serif;
 }
 
+/* Preserve clean light defaults for /cms-internal admin pages */
 :root {
   --background: #ffffff;
   --foreground: #141416;
@@ -19,6 +20,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
 }
 
 body {
@@ -29,10 +31,241 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* =====================================================================
+   Seoul-After-Dark / Kyoto-Lantern Obsidian Cinema Design System
+   Scoped cleanly to .dami-cinema so /cms-internal remains unaffected.
+   ===================================================================== */
+.dami-cinema {
+  --cinema-ink: #070709;
+  --cinema-obsidian: #0e0e12;
+  --cinema-charcoal: #15151b;
+  --cinema-elevated: #1c1c24;
+  --cinema-gold: #e8c476;
+  --cinema-gold-bright: #f5d993;
+  --cinema-crimson: #c83e2b;
+  --cinema-ivory: #f5f1e8;
+  --cinema-muted: #a1a1aa;
+  --cinema-border: rgba(232, 196, 118, 0.16);
+  background-color: var(--cinema-ink);
+  color: var(--cinema-ivory);
+  position: relative;
+  overflow-x: clip;
+}
+
+/* Subtle organic cinema film grain (pure CSS data-URI SVG, 0 network requests) */
+.cinema-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0.032;
+  background-size: 200px 200px;
+  contain: strict;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+  .cinema-grain {
+    display: none;
+  }
+}
+
+.cinema-stage {
+  background-color: #09090d;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 15% 15%, rgba(232, 196, 118, 0.09), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 85% 80%, rgba(200, 62, 43, 0.08), transparent 65%);
+}
+
+.cinema-hearth-glow {
+  background-color: #0b0b10;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(232, 196, 118, 0.11), transparent 55%),
+    radial-gradient(circle at 80% 100%, rgba(200, 62, 43, 0.07), transparent 50%);
+}
+
+.obsidian-stone {
+  background-color: #0b0b0f;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(232, 196, 118, 0.09), transparent 48%),
+    radial-gradient(circle at 80% 75%, rgba(200, 62, 43, 0.08), transparent 52%);
+}
+
+.cinema-gold-text {
+  background-image: linear-gradient(125deg, #f5d993 0%, #e8c476 48%, #c99d4a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cinema-hairline {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 196, 118, 0.45) 50%,
+    transparent 100%
+  );
+}
+
+/* Modern Web Guidance: defer-rendering-heavy-content (strictly below the fold) */
+.cinema-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 680px;
+}
+
+/* =====================================================================
+   Page Transition Styling (managed by persistent PageTransitionProvider)
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  [data-transition-phase] {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   Scroll-Driven Animations (Modern Web Guidance: shrinking-header-on-scroll)
+   ===================================================================== */
+@keyframes cinema-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.cinema-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 65;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #c83e2b 0%, #e8c476 55%, #f5d993 100%);
+  pointer-events: none;
+}
+
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  .cinema-scroll-progress {
+    animation: cinema-progress-grow auto linear both;
+    animation-timeline: scroll(block root);
+    animation-range: 0% 100%;
+  }
+
+  @keyframes dami-nav-morph {
+    0% {
+      padding-top: 0.75rem;
+    }
+    100% {
+      padding-top: 0.35rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dami-floating-nav {
+      animation: dami-nav-morph auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 140px;
+    }
+  }
+}
+
+/* =====================================================================
+   3D Perspective Card & Spatial Stage Helpers
+   ===================================================================== */
+.tilt-card-3d {
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 280ms ease;
+}
+
+.tilt-card-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(245, 217, 147, 0.14),
+    transparent 60%
+  );
+}
+
+.tilt-card-3d:hover .tilt-card-sheen {
+  opacity: 1;
+}
+
+.spatial-perspective {
+  perspective: 1400px;
+}
+
+.spatial-ring {
+  transform-style: preserve-3d;
+}
+
+/* =====================================================================
+   Native <dialog> Entry/Exit Transitions (Modern Web Guidance: motion)
+   ===================================================================== */
+.dami-dialog {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    display 240ms,
+    overlay 240ms;
+  transition-behavior: allow-discrete;
+}
+
+.dami-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .dami-dialog[open] {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+.dami-dialog::backdrop {
+  background-color: rgba(4, 4, 7, 0);
+  backdrop-filter: blur(0px);
+  transition:
+    background-color 240ms ease,
+    backdrop-filter 240ms ease,
+    display 240ms,
+    overlay 240ms;
+  transition-behavior: allow-discrete;
+}
+
+.dami-dialog[open]::backdrop {
+  background-color: rgba(4, 4, 7, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+@starting-style {
+  .dami-dialog[open]::backdrop {
+    background-color: rgba(4, 4, 7, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
 /* Modern Web Guidance: Post-interaction validation (:user-invalid / :user-valid) */
 .dami-field-control:is(:user-invalid, .user-invalid-fallback) {
-  border-color: #b83227 !important;
+  border-color: #d9503d !important;
   background-color: #fdf2f1 !important;
+}
+
+.dami-cinema .dami-field-control:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #e85d4a !important;
+  background-color: rgba(200, 62, 43, 0.14) !important;
 }
 
 .dami-field-control:is(:user-invalid, .user-invalid-fallback) + .dami-error-msg {
@@ -40,7 +273,7 @@ body {
 }
 
 .dami-field-control:is(:user-valid, .user-valid-fallback) {
-  border-color: #1f7a43 !important;
+  border-color: #2f9e5b !important;
 }
 
 .dami-error-msg {
@@ -52,7 +285,11 @@ body {
   margin-top: 0.375rem;
 }
 
-/* Modern Web Guidance: Accessible live-region utility */
+.dami-cinema .dami-error-msg {
+  color: #f8988a;
+}
+
+/* Accessible live-region utility */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -63,12 +300,4 @@ body {
   padding: 0 !important;
   border: 0 !important;
   white-space: nowrap !important;
-}
-
-/* Subtle charcoal stone texture for hero / dark sections */
-.obsidian-stone {
-  background-color: #1d1d1f;
-  background-image:
-    radial-gradient(circle at 20% 30%, rgba(242, 203, 120, 0.06), transparent 45%),
-    radial-gradient(circle at 80% 70%, rgba(184, 50, 39, 0.05), transparent 50%);
 }
