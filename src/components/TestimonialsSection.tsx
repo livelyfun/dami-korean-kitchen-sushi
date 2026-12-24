@@ -117,8 +117,8 @@ export function TestimonialsSection({
               maxTilt={5}
               className="flex h-full flex-col justify-between rounded-sm border border-white/10 bg-[#101016] p-6 hover:border-[#E8C476]/45"
             >
-              <blockquote className="relative z-10 flex h-full flex-col justify-between">
-                <div>
+              <figure className="relative z-10 flex h-full flex-col justify-between">
+                <blockquote>
                   <div
                     className="flex items-center gap-0.5 text-[#F5D993]"
                     aria-label={`${t.rating} out of 5 stars`}
@@ -134,16 +134,16 @@ export function TestimonialsSection({
                   <p className="mt-4 text-sm leading-relaxed text-[#D4D4D8]">
                     &ldquo;{t.quote}&rdquo;
                   </p>
-                </div>
-                <footer className="mt-6 border-t border-white/8 pt-4">
+                </blockquote>
+                <figcaption className="mt-6 border-t border-white/8 pt-4">
                   <p className="text-sm font-semibold text-[#F5F1E8]">
                     {t.authorName}
                   </p>
                   <p className="text-xs text-[#A1A1AA]">
                     {t.visitType || t.source}
                   </p>
-                </footer>
-              </blockquote>
+                </figcaption>
+              </figure>
             </Cinematic3DCard>
           ))}
         </div>

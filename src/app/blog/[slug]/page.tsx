@@ -63,6 +63,12 @@ export default async function BlogArticlePage({
   const settings = await getSiteSettings();
   const related = getRelatedBlogPosts(post.slug, 3);
 
+  const wordCount = post.sections
+    .map((s) => `${s.heading} ${s.paragraphs.join(" ")} ${s.callout ?? ""}`)
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+
   return (
     <PublicShell settings={settings}>
       <StructuredData
@@ -78,6 +84,9 @@ export default async function BlogArticlePage({
           url: `/blog/${post.slug}`,
           datePublished: post.publishedAt,
           dateModified: post.updatedAt,
+          image: post.coverImage,
+          keywords: [post.primaryKeyword, ...post.tags],
+          wordCount,
         }}
         includeVideos={false}
       />

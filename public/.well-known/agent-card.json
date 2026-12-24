@@ -1,0 +1,62 @@
+{
+  "name": "Dami Korean Kitchen & Sushi",
+  "description": "Authentic Korean B.B.Q, traditional Seoul kitchen classics, artisan Sushi Bar, and weekday Lunch Specials in Dorobanți / Piața Victoriei, Bucharest. Enables AI agents to discover live RON menu pricing, check restaurant facts, and create or look up zero-fee table reservations.",
+  "url": "https://main.d2gsthvuqnukzi.amplifyapp.com",
+  "version": "1.2.0",
+  "provider": {
+    "organization": "Dami | Korean Kitchen & Sushi",
+    "url": "https://main.d2gsthvuqnukzi.amplifyapp.com"
+  },
+  "documentationUrl": "https://main.d2gsthvuqnukzi.amplifyapp.com/openapi.json",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["application/json", "text/plain"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "authentication": {
+    "schemes": ["none"]
+  },
+  "skills": [
+    {
+      "id": "list_menu",
+      "name": "Browse and Filter Live Menu",
+      "description": "Query live Dami dishes priced in RON by category, dietary requirement (Vegan, Vegetarian, Gluten-Free), spice level (0–3), keyword (English or Hangul), sort order, and pagination via GET /api/menu.",
+      "tags": ["menu", "korean-food", "sushi", "pricing", "bucharest"],
+      "examples": [
+        "GET /api/menu?category=korean-bbq",
+        "GET /api/menu?dietary=Vegan",
+        "GET /api/menu?q=bibimbap"
+      ]
+    },
+    {
+      "id": "get_restaurant_info",
+      "name": "Get Restaurant Info, Hours & FAQs",
+      "description": "Retrieve verified NAP, coordinates, hours, rating (4.7/5.0, 373 reviews), hero slides, testimonials, and FAQs via GET /api/site.",
+      "tags": ["hours", "location", "contact", "faq"],
+      "examples": ["GET /api/site"]
+    },
+    {
+      "id": "create_reservation",
+      "name": "Create Table Reservation",
+      "description": "Book a table directly with zero booking fees and receive an instant DAMI-XXXXXX confirmation code via POST /api/reservations.",
+      "tags": ["reservations", "booking", "dining"],
+      "examples": ["POST /api/reservations"]
+    },
+    {
+      "id": "lookup_reservation",
+      "name": "Look Up Reservation",
+      "description": "Check an existing booking summary using its DAMI-XXXXXX confirmation code via GET /api/reservations?code=DAMI-XXXXXX.",
+      "tags": ["reservations", "status"],
+      "examples": ["GET /api/reservations?code=DAMI-A1B2C3"]
+    }
+  ],
+  "links": {
+    "openapi": "/openapi.json",
+    "llms": "/llms.txt",
+    "llmsFull": "/llms-full.txt",
+    "aiPlugin": "/.well-known/ai-plugin.json",
+    "sitemap": "/sitemap.xml"
+  }
+}

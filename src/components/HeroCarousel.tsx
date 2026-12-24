@@ -259,17 +259,19 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                 }}
                 className={`absolute inset-0 ${isCurrent ? "will-change-[opacity,transform]" : ""}`}
               >
-                <SmartImage
-                  src={slide.imageUrl}
-                  alt={slide.imageAlt}
-                  fill
-                  quality={75}
-                  priority={i === 0}
-                  fetchPriority={i === 0 ? "high" : "low"}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  sizes="100vw"
-                  className="object-cover object-center brightness-[0.84] contrast-[1.06] saturate-[1.05]"
-                />
+                {slide.imageUrl?.trim() ? (
+                  <SmartImage
+                    src={slide.imageUrl}
+                    alt={slide.imageAlt}
+                    fill
+                    quality={75}
+                    priority={i === 0}
+                    fetchPriority={i === 0 ? "high" : "low"}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    sizes="100vw"
+                    className="object-cover object-center brightness-[0.84] contrast-[1.06] saturate-[1.05]"
+                  />
+                ) : null}
               </div>
             );
           })}

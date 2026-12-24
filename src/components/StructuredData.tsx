@@ -1,3 +1,4 @@
+import { cdnAsset } from "@/lib/media";
 import { getSiteUrl, toAbsoluteUrl } from "@/lib/site-url";
 import type {
   FaqItem,
@@ -26,6 +27,9 @@ interface StructuredDataProps {
     url: string;
     datePublished: string;
     dateModified: string;
+    image?: string;
+    keywords?: string[];
+    wordCount?: number;
   };
   includeVideos?: boolean;
 }
@@ -56,10 +60,11 @@ export function StructuredData({
     description:
       "Authentic Korean Kitchen, Korean B.B.Q, and Artisan Sushi Bar on Strada Grigore Alexandrescu 106A in Dorobanți / Piața Victoriei, Bucharest. Serving Beef Bulgogi, Kimchi Jjigae, Dolsot Bibimbap, Salmon Sashimi, Aburi Oshi, and Weekday Dosirak Lunch Specials.",
     url: siteUrl,
+    logo: cdnAsset("dami-logo.png"),
     image: [
-      `${siteUrl}/images/hero-bibimbap.jpg`,
-      `${siteUrl}/images/hero-kbbq.jpg`,
-      `${siteUrl}/images/hero-sushi.jpg`,
+      cdnAsset("hero-bibimbap.jpg"),
+      cdnAsset("hero-kbbq.jpg"),
+      cdnAsset("hero-sushi.jpg"),
     ],
     telephone: settings.phone,
     email: settings.email,
@@ -94,6 +99,10 @@ export function StructuredData({
     priceRange: settings.priceRange,
     currenciesAccepted: "RON",
     acceptsReservations: true,
+    smokingAllowed: false,
+    publicAccess: true,
+    openingHours: ["Mo-Sa 12:00-22:00", "Su 12:00-21:00"],
+    menu: `${siteUrl}/menu`,
     hasMenu: `${siteUrl}/menu`,
     hasMap: settings.mapsUrl,
     sameAs: [
@@ -306,6 +315,15 @@ export function StructuredData({
       headline: article.headline,
       description: article.description,
       url: toAbsoluteUrl(article.url),
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": toAbsoluteUrl(article.url),
+      },
+      ...(article.image ? { image: toAbsoluteUrl(article.image) } : {}),
+      ...(article.keywords && article.keywords.length > 0
+        ? { keywords: article.keywords.join(", ") }
+        : {}),
+      ...(article.wordCount ? { wordCount: article.wordCount } : {}),
       datePublished: article.datePublished,
       dateModified: article.dateModified,
       author: { "@id": `${siteUrl}/#restaurant` },
@@ -331,7 +349,7 @@ export function StructuredData({
         name: "Dami Korean Kitchen & Sushi — Cinematic Dining Showcase",
         description:
           "Experience sizzling Dolsot Bibimbap, 24-hour pear-marinated Beef Bulgogi, our Dorobanți dining room, and freshly sliced Salmon Sashimi at Dami Bucharest.",
-        thumbnailUrl: `${siteUrl}/images/videos/poster-hero.jpg`,
+        thumbnailUrl: cdnAsset("poster-hero.jpg"),
         contentUrl: toAbsoluteUrl(videos.heroCinematic),
         uploadDate: "2026-12-21T12:00:00+02:00",
         duration: "PT14S",
@@ -342,7 +360,7 @@ export function StructuredData({
         name: "Find Dami in Dorobanți — Google Maps Location & Arrival Tour",
         description:
           "Directions and neighborhood walkthrough to Strada Grigore Alexandrescu 106A, Sector 1, Bucharest (6 minutes from Piața Victoriei Metro).",
-        thumbnailUrl: `${siteUrl}/images/videos/poster-location.jpg`,
+        thumbnailUrl: cdnAsset("poster-location.jpg"),
         contentUrl: toAbsoluteUrl(videos.locationMapTour),
         uploadDate: "2026-12-21T12:00:00+02:00",
         duration: "PT18S",
@@ -353,7 +371,7 @@ export function StructuredData({
         name: "Dami Signature Craft — Kimchi Jjigae, Bulgogi, Sushi Platter & Tteokbokki",
         description:
           "Close-up culinary showcase of Dami Bucharest's four signature plates with RON pricing and Hangul dish provenance.",
-        thumbnailUrl: `${siteUrl}/images/videos/poster-signature.jpg`,
+        thumbnailUrl: cdnAsset("poster-signature.jpg"),
         contentUrl: toAbsoluteUrl(videos.signatureCraft),
         uploadDate: "2026-12-21T12:00:00+02:00",
         duration: "PT16S",

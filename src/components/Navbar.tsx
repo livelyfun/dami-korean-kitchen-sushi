@@ -382,6 +382,8 @@ export function Navbar({ phone, phoneHref, socialLinks }: NavbarProps) {
                     alt={activePreview.label}
                     fill
                     sizes="40vw"
+                    loading="lazy"
+                    fetchPriority="low"
                     className="object-cover transition-transform duration-700 hover:scale-105 opacity-90"
                   />
                   <div

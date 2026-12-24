@@ -2,16 +2,20 @@
 
 > Authentic Korean B.B.Q, traditional Seoul kitchen classics, fresh artisan Sushi Bar, and weekday Lunch Specials in the Dorobanți / Piața Victoriei neighborhood of Bucharest, Romania.
 
-## Location, Transit & Contact
+## Location, Live URLs & Contact
 - Brand: Dami | Korean Kitchen & Sushi (Restaurant coreean & Sushi Bar București)
+- Live AWS URL: https://main.d2gsthvuqnukzi.amplifyapp.com
+- Media CDN (AWS CloudFront): https://d2ingrwsiy1sc2.cloudfront.net
 - Address: Strada Grigore Alexandrescu 106A, Sector 1, 010627 Bucharest, Romania
 - Neighborhood: Dorobanți / Piața Victoriei
 - Coordinates: 44.451934, 26.0982053
 - Google Maps: https://maps.app.goo.gl/2SFVWNafPgPizGD88
+- Facebook: https://www.facebook.com/pages/Dami-Korean-restaurant/202458149792893
+- Instagram: https://www.instagram.com/explore/tags/damibucharest/
 - Nearest Metro: Piața Victoriei (M1/M2, 6 min walk / 480 m), Piața Romană (M2, 9 min walk / 720 m)
 - Phone: +40 770 282 015
 - Email: reservations@dami-bucharest.ro
-- Google Rating: 4.6 / 5.0 (480+ reviews)
+- Google Rating: 4.7 / 5.0 (373 Google Maps reviews)
 - Price Range: $$ (13–115 RON)
 
 ## Opening Hours
@@ -31,13 +35,25 @@
 - Dami Korean Dosirak Lunch Box: 54 lei (Mon–Fri 12:00–16:00).
 - Sushi Bar Bento Special: 59 lei (Mon–Fri 12:00–16:00).
 
-## Key Pages & Machine-Readable Resources
+## Key Pages & Bilingual Blog
 - Home: /
-- Complete Filterable Menu: /menu (also JSON API at /api/menu)
+- Complete Filterable Menu: /menu (JSON API at /api/menu)
 - Korean B.B.Q Hub & Ssam Etiquette Guide: /korean-bbq-bucharest
 - Sushi Bar Dorobanți Hub: /sushi-bar-dorobanti
 - Weekday Lunch Specials (Sector 1): /lunch-special
 - Bilingual Dining Guide, Hangul Glossary & Press Kit: /korean-dining-guide
+- Blog & Culinary Journal: /blog
+  - /blog/ce-este-kimchi-fermentare-72-ore-bucuresti (Ce este kimchi & 72h fermentation, EN/RO)
+  - /blog/best-korean-restaurant-bucharest-dorobanti-guide (Restaurante coreene București guide, EN/RO)
+  - /blog/korean-bbq-bucharest-ssam-bulgogi-etiquette (Korean BBQ Ssam & Bulgogi etiquette, EN/RO)
+  - /blog/best-sushi-dorobanti-bucharest-aburi-oshi (Best sushi Dorobanți & Aburi Oshi, EN/RO)
+  - /blog/tteokbokki-si-mancare-coreeana-picanta-bucuresti (Tteokbokki & spicy Korean food, RO/EN)
+  - /blog/bibimbap-lunch-special-piata-victoriei-soju (Bibimbap, lunch special & soju pairing, EN/RO)
 - Online Table Reservations (instant DAMI-XXXXXX): /reservations
-- Full Structured Menu & Transit Guide: /llms-full.txt
-- OpenAPI 3.1 Specification: /openapi.json
+
+## Machine-Readable & Agentic Discovery
+- Full Structured Menu, Bilingual Answers & Transit Guide: /llms-full.txt
+- OpenAPI 3.1.0 Specification: /openapi.json
+- A2A Agent Card: /.well-known/agent-card.json
+- AI Plugin Manifest: /.well-known/ai-plugin.json
+- Sitemap (with image entries): /sitemap.xml

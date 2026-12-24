@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Noto_Serif_KR } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { cdnAsset } from "@/lib/media";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -80,8 +81,24 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/",
+    languages: {
+      en: "/",
+      ro: "/",
+      "x-default": "/",
+    },
     types: {
       "text/plain": "/llms.txt",
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
   openGraph: {
@@ -95,7 +112,7 @@ export const metadata: Metadata = {
       "Authentic Korean B.B.Q, sizzling Dolsot Bibimbap, slow-simmered stews, and artisan Sushi Bar at Strada Grigore Alexandrescu 106A, Bucharest.",
     images: [
       {
-        url: "/images/hero-bibimbap.jpg",
+        url: cdnAsset("hero-bibimbap.jpg"),
         width: 1280,
         height: 720,
         alt: "Sizzling Dolsot Bibimbap at Dami Korean Kitchen & Sushi Bucharest",
@@ -107,7 +124,7 @@ export const metadata: Metadata = {
     title: "Dami | Korean Kitchen & Sushi — Bucharest",
     description:
       "Authentic Korean B.B.Q, Sushi Bar & Lunch Specials at Strada Grigore Alexandrescu 106A, Dorobanți, Bucharest.",
-    images: ["/images/hero-bibimbap.jpg"],
+    images: [cdnAsset("hero-bibimbap.jpg")],
   },
   other: {
     "geo.region": "RO-B",

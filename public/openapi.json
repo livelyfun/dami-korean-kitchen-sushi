@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Dami Korean Kitchen & Sushi Public API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "summary": "Public menu discovery, restaurant info, and instant table reservations API for Dami Korean Kitchen & Sushi (Bucharest, Dorobanți).",
     "description": "Machine-readable public API enabling AI agents, assistants, and web clients to browse live menu items in Romanian Leu (RON), fetch restaurant hours/location metadata, and create or look up table reservations at Strada Grigore Alexandrescu 106A, Sector 1, Bucharest.",
     "contact": {
@@ -12,8 +12,12 @@
   },
   "servers": [
     {
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com",
+      "description": "Active AWS Amplify production deployment"
+    },
+    {
       "url": "https://dami-bucharest.ro",
-      "description": "Default production placeholder (replace via NEXT_PUBLIC_SITE_URL when custom domain is active)"
+      "description": "Custom domain placeholder (replace via NEXT_PUBLIC_SITE_URL when DNS is active)"
     },
     {
       "url": "http://localhost:3000",

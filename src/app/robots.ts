@@ -13,6 +13,8 @@ const PUBLIC_ALLOW = [
   "/llms.txt",
   "/llms-full.txt",
   "/openapi.json",
+  "/.well-known/agent-card.json",
+  "/.well-known/ai-plugin.json",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -31,9 +33,12 @@ export default function robots(): MetadataRoute.Robots {
           "OAI-SearchBot",
           "ChatGPT-User",
           "ClaudeBot",
+          "Claude-SearchBot",
           "anthropic-ai",
           "PerplexityBot",
+          "DuckAssistBot",
           "Google-Extended",
+          "GoogleOther",
           "Applebot-Extended",
         ],
         allow: PUBLIC_ALLOW,
