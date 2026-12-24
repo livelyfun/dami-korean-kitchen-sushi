@@ -2,14 +2,11 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { HeroCarousel } from "@/components/HeroCarousel";
-import { SignatureDishes } from "@/components/SignatureDishes";
 import { CulinaryPillars } from "@/components/CulinaryPillars";
 import { StorySection } from "@/components/StorySection";
-import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { ReservationForm } from "@/components/ReservationForm";
-import { FaqSection } from "@/components/FaqSection";
 import { StructuredData } from "@/components/StructuredData";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import { getVerifiedVideoUrl } from "@/lib/motion";
 import {
   getFaqs,
@@ -20,6 +17,9 @@ import {
   getTestimonials,
 } from "@/lib/queries";
 
+const SignatureDishes = dynamic(() =>
+  import("@/components/SignatureDishes").then((mod) => mod.SignatureDishes)
+);
 const CravingConcierge = dynamic(() =>
   import("@/components/interactive/CravingConcierge").then(
     (mod) => mod.CravingConcierge
@@ -28,6 +28,11 @@ const CravingConcierge = dynamic(() =>
 const MenuShowcase = dynamic(() =>
   import("@/components/MenuShowcase").then((mod) => mod.MenuShowcase)
 );
+const TestimonialsSection = dynamic(() =>
+  import("@/components/TestimonialsSection").then(
+    (mod) => mod.TestimonialsSection
+  )
+);
 const ReservationExperience = dynamic(() =>
   import("@/components/interactive/ReservationExperience").then(
     (mod) => mod.ReservationExperience
@@ -35,6 +40,9 @@ const ReservationExperience = dynamic(() =>
 );
 const LocationSection = dynamic(() =>
   import("@/components/LocationSection").then((mod) => mod.LocationSection)
+);
+const FaqSection = dynamic(() =>
+  import("@/components/FaqSection").then((mod) => mod.FaqSection)
 );
 
 export const revalidate = 300;
@@ -143,12 +151,12 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <TransitionLink
+              <Link
                 href="/reservations"
                 className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#E8C476] hover:text-[#F5D993] transition-colors"
               >
                 Open dedicated reservations page →
-              </TransitionLink>
+              </Link>
             </div>
 
             <div className="lg:col-span-7">

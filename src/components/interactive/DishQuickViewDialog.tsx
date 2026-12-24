@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Flame, Sparkles, X } from "lucide-react";
 import { SmartImage } from "@/components/media/SmartImage";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import type { MenuItem } from "@/lib/types";
 
 interface DishQuickViewDialogProps {
@@ -146,7 +146,7 @@ export function DishQuickViewDialog({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
-              <TransitionLink
+              <Link
                 href={
                   dish.categorySlug === "korean-bbq"
                     ? "/reservations?seating=Korean+BBQ+Table"
@@ -158,14 +158,14 @@ export function DishQuickViewDialog({
                 className="inline-flex h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:from-[#F5D993] hover:to-[#E8C476] transition-all"
               >
                 Reserve Table for This Dish
-              </TransitionLink>
-              <TransitionLink
+              </Link>
+              <Link
                 href={`/menu?category=${dish.categorySlug}`}
                 onClick={() => dialogRef.current?.close()}
                 className="inline-flex h-10 items-center justify-center rounded-full border border-white/18 px-5 text-xs font-semibold uppercase tracking-[0.12em] text-[#F5F1E8] hover:border-[#E8C476] hover:text-[#F5D993] transition-colors"
               >
                 View {dish.categoryName}
-              </TransitionLink>
+              </Link>
             </div>
           </div>
         </div>

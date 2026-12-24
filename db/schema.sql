@@ -1,4 +1,4 @@
--- Dami | Korean Kitchen & Sushi — CMS-Ready PostgreSQL Schema (Neon Lakebase Postgres)
+-- Dami | Korean Kitchen & Sushi — CMS-Ready PostgreSQL Schema (AWS Aurora PostgreSQL)
 
 CREATE TABLE IF NOT EXISTS site_settings (
   key TEXT PRIMARY KEY,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS hero_slides (
   description TEXT NOT NULL,
   cta_label TEXT NOT NULL,
   cta_href TEXT NOT NULL,
-  cloudinary_public_id TEXT,
+  storage_key TEXT,
   image_url TEXT NOT NULL,
   image_alt TEXT NOT NULL,
   video_url TEXT,
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
   dietary_tags TEXT[] NOT NULL DEFAULT '{}',
   is_signature BOOLEAN NOT NULL DEFAULT FALSE,
   is_available BOOLEAN NOT NULL DEFAULT TRUE,
-  cloudinary_public_id TEXT,
+  storage_key TEXT,
   image_url TEXT,
   image_alt TEXT,
   sort_order INT NOT NULL DEFAULT 0,
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
 
 CREATE TABLE IF NOT EXISTS media_assets (
   id SERIAL PRIMARY KEY,
-  cloudinary_public_id TEXT UNIQUE NOT NULL,
+  storage_key TEXT UNIQUE NOT NULL,
   secure_url TEXT NOT NULL,
   width INT,
   height INT,

@@ -1,0 +1,128 @@
+{
+  "dami-logo": {
+    "storageKey": "dami/dami-logo.png",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dami-logo.png",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dami-logo.png",
+    "width": null,
+    "height": null,
+    "format": "png",
+    "alt": "Dami Korean Kitchen & Sushi Logo — Korean B.B.Q, Sushi Bar, Lunch Special"
+  },
+  "hero-bibimbap": {
+    "storageKey": "dami/hero-bibimbap.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/hero-bibimbap.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/hero-bibimbap.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Sizzling Dolsot Bibimbap served in a matte black stone bowl with gochujang and chopsticks on dark charcoal slate"
+  },
+  "hero-kbbq": {
+    "storageKey": "dami/hero-kbbq.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/hero-kbbq.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/hero-kbbq.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Authentic Korean BBQ Beef Bulgogi and Samgyeopsal platter with kimchi and ssamjang on dark slate"
+  },
+  "hero-sushi": {
+    "storageKey": "dami/hero-sushi.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/hero-sushi.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/hero-sushi.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Artisan Salmon Sashimi, Ebi Oshi, and Signature Dragon Roll on matte black slate at Dami Sushi Bar"
+  },
+  "dish-kimchi-jjigae": {
+    "storageKey": "dami/dish-kimchi-jjigae.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-kimchi-jjigae.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-kimchi-jjigae.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Steaming Kimchi Jjigae with pork belly, tofu, and scallions in a matte black ceramic bowl"
+  },
+  "dish-bulgogi": {
+    "storageKey": "dami/dish-bulgogi.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-bulgogi.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-bulgogi.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Caramelized Korean Beef Bulgogi with sesame seeds and scallions on a matte black plate"
+  },
+  "dish-sushi-platter": {
+    "storageKey": "dami/dish-sushi-platter.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-sushi-platter.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-sushi-platter.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Chef's Salmon Nigiri, Oshi Pressed Sushi, and Dragon Maki Rolls on a matte black ceramic plate"
+  },
+  "dish-tteokbokki": {
+    "storageKey": "dami/dish-tteokbokki.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-tteokbokki.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-tteokbokki.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Spicy Gochujang Tteokbokki rice cakes with soft egg and sesame in a matte black ceramic bowl"
+  },
+  "poster-hero": {
+    "storageKey": "dami/poster-hero.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/poster-hero.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/poster-hero.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Dami Korean Kitchen & Sushi Cinematic Hero Showcase Poster"
+  },
+  "poster-location": {
+    "storageKey": "dami/poster-location.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/poster-location.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/poster-location.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Dami Bucharest Dorobanti Google Maps Location Tour Poster"
+  },
+  "poster-signature": {
+    "storageKey": "dami/poster-signature.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/poster-signature.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/poster-signature.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Dami Signature Dishes Culinary Craft Film Poster"
+  },
+  "maps-interior": {
+    "storageKey": "dami/maps-interior.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/maps-interior.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/maps-interior.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Interior dining room of Dami Korean Kitchen & Sushi in Dorobanti, Bucharest"
+  },
+  "maps-table-spread": {
+    "storageKey": "dami/maps-table-spread.jpg",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/maps-table-spread.jpg",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/maps-table-spread.jpg",
+    "width": null,
+    "height": null,
+    "format": "jpg",
+    "alt": "Kimchi Jjigae, Kimchi Bokkeumbap, and Korean Banchan served at Dami Bucharest"
+  },
+  "maps-pin-street": {
+    "storageKey": "dami/maps-pin-street.png",
+    "secureUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/maps-pin-street.png",
+    "optimizedUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/maps-pin-street.png",
+    "width": null,
+    "height": null,
+    "format": "png",
+    "alt": "Google Maps pin for Dami on Strada Grigore Alexandrescu 106A, Bucharest"
+  }
+}

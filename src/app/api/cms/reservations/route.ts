@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSql } from "@/lib/db";
-import { requireCmsSession } from "@/lib/auth";
+import { requireCmsMutation, requireCmsSession } from "@/lib/auth";
 import { parseJsonBody } from "@/lib/http";
+import { safeErrorResponse } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -66,15 +67,12 @@ export async function GET(req: NextRequest) {
       totalPages,
     });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to load reservations" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to load reservations.", error, 500);
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
@@ -101,15 +99,12 @@ export async function PATCH(req: NextRequest) {
     }
     return NextResponse.json({ ok: true, reservation: rows[0] });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to update reservation" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to update reservation.", error, 500);
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   try {
@@ -121,9 +116,6 @@ export async function DELETE(req: NextRequest) {
     await sql`DELETE FROM reservations WHERE id = ${id}`;
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to delete reservation" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to delete reservation.", error, 500);
   }
 }

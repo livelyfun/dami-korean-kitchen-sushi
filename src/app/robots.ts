@@ -9,6 +9,7 @@ const PUBLIC_ALLOW = [
   "/sushi-bar-dorobanti",
   "/lunch-special",
   "/korean-dining-guide",
+  "/blog",
   "/llms.txt",
   "/llms-full.txt",
   "/openapi.json",

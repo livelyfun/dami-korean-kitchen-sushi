@@ -1,80 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
-import { z } from "zod";
 import { getSql } from "@/lib/db";
 import { parseJsonBody } from "@/lib/http";
-
-function isValidCalendarDate(dateStr: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return (
-    dt.getUTCFullYear() === y &&
-    dt.getUTCMonth() === m - 1 &&
-    dt.getUTCDate() === d
-  );
-}
-
-const reservationSchema = z.object({
-  guestName: z.string().trim().min(2, "Please enter your full name.").max(100),
-  guestEmail: z.string().trim().email("Enter a valid email address."),
-  guestPhone: z
-    .string()
-    .trim()
-    .min(6, "Enter a valid phone number.")
-    .max(30),
-  partySize: z.coerce
-    .number()
-    .int()
-    .min(1, "Party size must be at least 1 guest.")
-    .max(20, "For parties over 20 guests, please call +40 770 282 015."),
-  reservationDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid reservation date.")
-    .refine(isValidCalendarDate, "Select a valid calendar date."),
-  reservationTime: z
-    .string()
-    .regex(
-      /^([01]\d|2[0-3]):[0-5]\d$/,
-      "Select a valid 24-hour reservation time (HH:MM)."
-    ),
-  seatingPreference: z
-    .enum([
-      "Indoor Dining",
-      "Korean BBQ Table",
-      "Sushi Counter",
-      "Quiet Corner",
-    ])
-    .default("Indoor Dining"),
-  specialRequests: z.string().trim().max(500).optional().default(""),
-});
+import {
+  RESERVATION_CODE_RE,
+  extractFieldErrors,
+  reservationFormSchema,
+} from "@/lib/validation";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  safeErrorResponse,
+} from "@/lib/security";
 
 function generateConfirmationCode(): string {
   return `DAMI-${randomBytes(3).toString("hex").toUpperCase()}`;
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit("res-create", ip, 6, 15 * 60_000);
+  if (!rl.allowed) {
+    return rateLimitResponse(
+      rl.retryAfterSec,
+      "Too many reservation attempts. Please wait a few minutes or call +40 770 282 015."
+    );
+  }
+
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = reservationSchema.safeParse(parsedBody.data);
+    const parsed = reservationFormSchema.safeParse(parsedBody.data);
 
     if (!parsed.success) {
       return NextResponse.json(
         {
           ok: false,
           code: "VALIDATION_ERROR",
-          error: "Validation failed",
-          hint: "Check field errors in `issues`. Dates must be valid YYYY-MM-DD, times 24-hour HH:MM, partySize 1–20, and seatingPreference one of: Indoor Dining, Korean BBQ Table, Sushi Counter, Quiet Corner.",
+          error: parsed.error.issues[0]?.message || "Validation failed",
+          hint: "Check field errors below. Dates must be today or later (within 180 days), times within opening hours (Mon–Sat 12:00–21:30, Sun 12:00–20:30), partySize 1–20.",
           docs: "/openapi.json",
           issues: parsed.error.flatten().fieldErrors,
+          fieldErrors: extractFieldErrors(parsed.error),
         },
         { status: 400 }
       );
     }
 
     const data = parsed.data;
+    if (data.companyFax && data.companyFax.trim().length > 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "SPAM_REJECTED",
+          error: "Unable to process this request.",
+          docs: "/openapi.json",
+        },
+        { status: 400 }
+      );
+    }
+
     const confirmationCode = generateConfirmationCode();
     const sql = getSql();
 
@@ -127,12 +114,14 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    console.error("[dami-api] reservation create failed:", error);
+    const isProd = process.env.NODE_ENV === "production";
     return NextResponse.json(
       {
         ok: false,
         code: "RESERVATION_CREATE_FAILED",
         error:
-          error instanceof Error
+          !isProd && error instanceof Error
             ? error.message
             : "Could not create reservation.",
         hint: "Retry the request or book directly by phone at +40 770 282 015.",
@@ -144,6 +133,15 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit("res-lookup", ip, 25, 10 * 60_000);
+  if (!rl.allowed) {
+    return rateLimitResponse(
+      rl.retryAfterSec,
+      "Too many lookup requests. Please wait a few minutes and try again."
+    );
+  }
+
   try {
     const code = req.nextUrl.searchParams.get("code")?.trim().toUpperCase();
     if (!code) {
@@ -153,6 +151,19 @@ export async function GET(req: NextRequest) {
           code: "MISSING_CODE",
           error: "Query parameter `code` is required.",
           hint: "Pass ?code=DAMI-XXXXXX (returned by POST /api/reservations).",
+          docs: "/openapi.json",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!RESERVATION_CODE_RE.test(code)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "INVALID_CODE_FORMAT",
+          error: "Invalid confirmation code format.",
+          hint: "Expected format: DAMI-XXXXXX (6 hexadecimal characters).",
           docs: "/openapi.json",
         },
         { status: 400 }
@@ -193,15 +204,6 @@ export async function GET(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    return NextResponse.json(
-      {
-        ok: false,
-        code: "LOOKUP_FAILED",
-        error: error instanceof Error ? error.message : "Lookup failed.",
-        hint: "Retry shortly or verify service status at GET /api/health.",
-        docs: "/openapi.json",
-      },
-      { status: 500 }
-    );
+    return safeErrorResponse("Reservation lookup failed.", error, 500);
   }
 }

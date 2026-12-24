@@ -14,7 +14,7 @@ export default function CmsInternalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#FAF8F4] text-[#141416]">
+    <div className="dami-neu min-h-dvh bg-[var(--neu-bg)] text-[var(--neu-text)] transition-colors duration-300">
       {children}
     </div>
   );

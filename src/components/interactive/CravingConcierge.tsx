@@ -4,7 +4,7 @@ import * as React from "react";
 import { ArrowRight, Flame, Fish, Leaf, UtensilsCrossed } from "lucide-react";
 import { Cinematic3DCard } from "@/components/three/Cinematic3DCard";
 import { CinemaReveal } from "@/components/motion/CinemaReveal";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { MenuItem } from "@/lib/types";
 
@@ -186,19 +186,19 @@ export function CravingConcierge({ items }: { items: MenuItem[] }) {
                 </p>
               )}
               <div className="flex flex-wrap gap-3 pt-2">
-                <TransitionLink
+                <Link
                   href={`/reservations?seating=${encodeURIComponent(activeMood.seating)}`}
                   className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-5 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:from-[#F5D993] hover:to-[#E8C476] transition-all"
                 >
                   Book This Experience
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </TransitionLink>
-                <TransitionLink
+                </Link>
+                <Link
                   href={activeMood.menuHref}
                   className="inline-flex h-10 items-center rounded-full border border-white/15 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#F5F1E8] hover:border-[#E8C476] hover:text-[#F5D993] transition-colors"
                 >
                   Explore Guide
-                </TransitionLink>
+                </Link>
               </div>
             </div>
 

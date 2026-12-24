@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { LazyVideo } from "@/components/media/LazyVideo";
 import { CinemaReveal } from "@/components/motion/CinemaReveal";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
+import { SocialLinks } from "@/components/SocialLinks";
 import { getVerifiedVideoUrl } from "@/lib/motion";
 import type { SiteSettings } from "@/lib/types";
 
@@ -146,6 +147,15 @@ export function LocationSection({ settings }: LocationSectionProps) {
                   </a>
                 </div>
               </div>
+
+              {(settings.socialLinks?.facebook || settings.socialLinks?.instagram) && (
+                <div className="border-t border-white/8 pt-4">
+                  <p className="mb-2.5 text-sm font-semibold text-[#F5F1E8]">
+                    Follow Us
+                  </p>
+                  <SocialLinks socialLinks={settings.socialLinks} variant="pill" />
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-3">
@@ -158,12 +168,12 @@ export function LocationSection({ settings }: LocationSectionProps) {
                 Open in Google Maps
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
-              <TransitionLink
+              <Link
                 href="/reservations"
                 className="inline-flex h-11 items-center justify-center rounded-full border border-white/20 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] hover:border-[#E8C476] hover:text-[#F5D993] transition-colors"
               >
                 Reserve a Table
-              </TransitionLink>
+              </Link>
             </div>
           </CinemaReveal>
 

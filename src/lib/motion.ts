@@ -43,9 +43,5 @@ export function getVerifiedVideoUrl(url?: string | null): string | null {
 
 export function getWebmVariant(url: string): string | null {
   if (!/\.mp4(\?.*)?$/i.test(url)) return null;
-  // Only return a WebM sibling when hosted on Cloudinary auto-transcoding
-  if (url.startsWith("https://res.cloudinary.com/") && url.includes("/video/upload/")) {
-    return url.replace(/\.mp4(\?.*)?$/i, ".webm$1");
-  }
   return null;
 }

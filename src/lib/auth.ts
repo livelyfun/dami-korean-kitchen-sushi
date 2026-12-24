@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { ensureCmsAdminConfig, getCmsAdminConfig } from "./admin-config";
+import { verifySameOrigin } from "./security";
 
 export const CMS_COOKIE_NAME = "dami_cms_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
@@ -17,8 +18,13 @@ function getSessionSecret(): string {
   if (envSecret && envSecret.length >= 32) {
     return envSecret;
   }
-  // Deterministic fallback derived from DB url if secret isn't set during initial dev
-  const seed = process.env.DATABASE_URL || "dami-fallback-dev-secret-change-in-env";
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "ADMIN_SESSION_SECRET must be set to at least 32 characters in production."
+    );
+  }
+  // Dev-only deterministic fallback when secret isn't set locally
+  const seed = process.env.AWS_RDS_HOST || "dami-fallback-dev-secret-change-in-env";
   return createHmac("sha256", "dami-session-key").update(seed).digest("hex");
 }
 
@@ -93,11 +99,17 @@ export async function requireCmsSession() {
       ok: false as const,
       response: NextResponse.json(
         { ok: false, error: "Unauthorized. Please sign in to the Dami CMS." },
-        { status: 401 }
+        { status: 401, headers: { "Cache-Control": "no-store" } }
       ),
     };
   }
   return { ok: true as const, session };
+}
+
+export async function requireCmsMutation(req: NextRequest) {
+  const originCheck = verifySameOrigin(req);
+  if (!originCheck.ok) return originCheck;
+  return requireCmsSession();
 }
 
 export function isHttpsRequest(req?: {
@@ -121,8 +133,8 @@ export function attachSessionCookie(
     name: CMS_COOKIE_NAME,
     value: token,
     httpOnly: true,
-    sameSite: "lax",
-    secure: isHttps,
+    sameSite: "strict",
+    secure: isHttps || process.env.NODE_ENV === "production",
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });
@@ -133,8 +145,8 @@ export function clearSessionCookie(res: NextResponse, isHttps = false) {
     name: CMS_COOKIE_NAME,
     value: "",
     httpOnly: true,
-    sameSite: "lax",
-    secure: isHttps,
+    sameSite: "strict",
+    secure: isHttps || process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 0,
   });

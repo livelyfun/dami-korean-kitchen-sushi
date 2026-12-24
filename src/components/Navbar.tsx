@@ -11,12 +11,15 @@ import {
   Phone,
   X,
 } from "lucide-react";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
+import { SocialLinks } from "@/components/SocialLinks";
 import { cn } from "@/lib/utils";
+import type { SiteSocialLinks } from "@/lib/types";
 
 interface NavbarProps {
   phone: string;
   phoneHref: string;
+  socialLinks?: SiteSocialLinks;
 }
 
 const primaryLinks = [
@@ -71,6 +74,13 @@ const curtainLinks = [
     image: "/images/dish-kimchi-jjigae.jpg",
   },
   {
+    href: "/blog",
+    label: "Blog & Journal",
+    ko: "다미 저널",
+    meta: "Korean Food Culture, Bucharest Guides & Recipes",
+    image: "/images/dish-kimchi-jjigae.jpg",
+  },
+  {
     href: "/reservations",
     label: "Reserve a Table",
     ko: "테이블 예약",
@@ -104,7 +114,7 @@ function computeBucharestOpen(): { isOpen: boolean; label: string } | null {
   }
 }
 
-export function Navbar({ phone, phoneHref }: NavbarProps) {
+export function Navbar({ phone, phoneHref, socialLinks }: NavbarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = React.useState(false);
   const [curtainOpen, setCurtainOpen] = React.useState(false);
@@ -162,7 +172,7 @@ export function Navbar({ phone, phoneHref }: NavbarProps) {
         >
           {/* Left: Hanok Emblem + DAMI Wordmark + Live Status */}
           <div className="flex items-center gap-3.5 min-w-0">
-            <TransitionLink
+            <Link
               href="/"
               className="group flex items-center gap-3 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8C476]"
               aria-label="Dami Korean Kitchen & Sushi Home"
@@ -196,7 +206,7 @@ export function Navbar({ phone, phoneHref }: NavbarProps) {
                   Seoul · Dorobanți
                 </span>
               </span>
-            </TransitionLink>
+            </Link>
 
             {status && (
               <span className="hidden xl:inline-flex whitespace-nowrap shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-medium tracking-wide text-[#D4D4D8]">
@@ -222,7 +232,7 @@ export function Navbar({ phone, phoneHref }: NavbarProps) {
             {primaryLinks.map((item) => {
               const active = pathname === item.href;
               return (
-                <TransitionLink
+                <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
@@ -233,7 +243,7 @@ export function Navbar({ phone, phoneHref }: NavbarProps) {
                   )}
                 >
                   {item.label}
-                </TransitionLink>
+                </Link>
               );
             })}
           </nav>
@@ -249,12 +259,12 @@ export function Navbar({ phone, phoneHref }: NavbarProps) {
               <span className="hidden xl:inline">{phone}</span>
             </a>
 
-            <TransitionLink
+            <Link
               href="/reservations"
               className="inline-flex h-9 items-center justify-center rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-4 sm:px-5 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] shadow-[0_0_24px_rgba(232,196,118,0.28)] transition-all duration-200 hover:scale-[1.03] hover:from-[#F5D993] hover:to-[#E8C476] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5D993]"
             >
               Reserve
-            </TransitionLink>
+            </Link>
 
             <button
               type="button"
@@ -321,7 +331,7 @@ export function Navbar({ phone, phoneHref }: NavbarProps) {
                       }}
                       className="transition-all duration-300 ease-out translate-x-0 opacity-100 starting:-translate-x-4 starting:opacity-0"
                     >
-                      <TransitionLink
+                      <Link
                         href={item.href}
                         onClick={() => setCurtainOpen(false)}
                         onMouseEnter={() => setHoveredIdx(idx)}
@@ -356,7 +366,7 @@ export function Navbar({ phone, phoneHref }: NavbarProps) {
                           className="h-5 w-5 shrink-0 text-[#E8C476]/50 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-[#F5D993]"
                           aria-hidden="true"
                         />
-                      </TransitionLink>
+                      </Link>
                     </div>
                   );
                 })}
@@ -411,6 +421,7 @@ export function Navbar({ phone, phoneHref }: NavbarProps) {
                       {phone}
                     </a>
                   </p>
+                  <SocialLinks socialLinks={socialLinks} variant="pill" className="pt-2 border-t border-white/10" />
                 </div>
               </div>
             </div>

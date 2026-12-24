@@ -96,7 +96,14 @@ export function StructuredData({
     acceptsReservations: true,
     hasMenu: `${siteUrl}/menu`,
     hasMap: settings.mapsUrl,
-    sameAs: [settings.mapsUrl],
+    sameAs: [
+      settings.mapsUrl,
+      settings.socialLinks?.facebook?.trim(),
+      settings.socialLinks?.instagram?.trim() &&
+      !/instagram\.com\/(?:explore\/|$)/i.test(settings.socialLinks.instagram.trim())
+        ? settings.socialLinks.instagram.trim()
+        : null,
+    ].filter((u): u is string => Boolean(u)),
     address: {
       "@type": "PostalAddress",
       streetAddress: settings.address,

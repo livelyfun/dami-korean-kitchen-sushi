@@ -1,29 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { getSql } from "@/lib/db";
-import { requireCmsSession } from "@/lib/auth";
+import { requireCmsMutation, requireCmsSession } from "@/lib/auth";
 import { revalidateDamiTags } from "@/lib/cache-revalidate";
 import { parseJsonBody } from "@/lib/http";
+import { resolveBilingualPair, slugifyText } from "@/lib/translate";
+import {
+  cmsCreateHeroSlideSchema,
+  cmsUpdateHeroSlideSchema,
+  extractFieldErrors,
+} from "@/lib/validation";
+import { safeErrorResponse } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
-
-const heroSlideSchema = z.object({
-  id: z.number().int().positive().optional(),
-  slug: z.string().trim().min(2).max(80).regex(/^[a-z0-9-]+$/),
-  eyebrowKo: z.string().trim().min(1).max(100),
-  title: z.string().trim().min(2).max(140),
-  subtitle: z.string().trim().max(120).nullable().optional(),
-  description: z.string().trim().min(5).max(500),
-  ctaLabel: z.string().trim().min(2).max(60),
-  ctaHref: z.string().trim().min(1).max(120),
-  cloudinaryPublicId: z.string().trim().nullable().optional(),
-  imageUrl: z.string().trim().min(1),
-  imageAlt: z.string().trim().min(2).max(240),
-  videoUrl: z.string().trim().nullable().optional(),
-  posterUrl: z.string().trim().nullable().optional(),
-  sortOrder: z.coerce.number().int().min(0).max(999).default(1),
-  isActive: z.boolean().default(true),
-});
 
 export async function GET() {
   const auth = await requireCmsSession();
@@ -41,7 +29,7 @@ export async function GET() {
         description,
         cta_label AS "ctaLabel",
         cta_href AS "ctaHref",
-        cloudinary_public_id AS "cloudinaryPublicId",
+        storage_key AS "storageKey",
         image_url AS "imageUrl",
         image_alt AS "imageAlt",
         video_url AS "videoUrl",
@@ -53,82 +41,107 @@ export async function GET() {
     `;
     return NextResponse.json({ ok: true, slides });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to load hero slides" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to load hero slides.", error, 500);
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = heroSlideSchema.safeParse(parsedBody.data);
+    const parsed = cmsCreateHeroSlideSchema.safeParse(parsedBody.data);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message || "Invalid hero slide data." },
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid hero slide data.",
+          fieldErrors: extractFieldErrors(parsed.error),
+        },
         { status: 400 }
       );
     }
     const d = parsed.data;
+    const resolved = await resolveBilingualPair({
+      english: d.title,
+      korean: d.eyebrowKo,
+    });
+    const finalTitle = resolved.english.slice(0, 140);
+    const finalEyebrowKo = resolved.korean.slice(0, 100);
+    const finalSlug = d.slug || slugifyText(finalTitle, "slide");
+
     const sql = getSql();
     const rows = await sql`
       INSERT INTO hero_slides (
         slug, eyebrow_ko, title, subtitle, description, cta_label, cta_href,
-        cloudinary_public_id, image_url, image_alt, video_url, poster_url,
+        storage_key, image_url, image_alt, video_url, poster_url,
         sort_order, is_active, updated_at
       )
       VALUES (
-        ${d.slug}, ${d.eyebrowKo}, ${d.title}, ${d.subtitle || null}, ${d.description},
-        ${d.ctaLabel}, ${d.ctaHref}, ${d.cloudinaryPublicId || null}, ${d.imageUrl},
+        ${finalSlug}, ${finalEyebrowKo}, ${finalTitle}, ${d.subtitle || null}, ${d.description},
+        ${d.ctaLabel}, ${d.ctaHref}, ${d.storageKey || null}, ${d.imageUrl},
         ${d.imageAlt}, ${d.videoUrl || null}, ${d.posterUrl || null},
         ${d.sortOrder}, ${d.isActive}, NOW()
       )
       RETURNING id, slug, title
     `;
     revalidateDamiTags(["hero", "site"]);
-    return NextResponse.json({ ok: true, slide: rows[0] }, { status: 201 });
-  } catch (error) {
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to create hero slide" },
-      { status: 500 }
+      {
+        ok: true,
+        slide: { ...rows[0], title: finalTitle, eyebrowKo: finalEyebrowKo },
+        autoTranslated: resolved.autoTranslated,
+      },
+      { status: 201 }
     );
+  } catch (error) {
+    return safeErrorResponse("Failed to create hero slide.", error, 500);
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = heroSlideSchema.extend({ id: z.coerce.number().int().positive() }).safeParse(parsedBody.data);
+    const parsed = cmsUpdateHeroSlideSchema.safeParse(parsedBody.data);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message || "Invalid hero slide update." },
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid hero slide update.",
+          fieldErrors: extractFieldErrors(parsed.error),
+        },
         { status: 400 }
       );
     }
     const d = parsed.data;
+    const resolved = await resolveBilingualPair({
+      english: d.title,
+      korean: d.eyebrowKo,
+    });
+    const finalTitle = resolved.english.slice(0, 140);
+    const finalEyebrowKo = resolved.korean.slice(0, 100);
+    const finalSlug = d.slug || slugifyText(finalTitle, "slide");
+
     const sql = getSql();
     const rows = await sql`
       UPDATE hero_slides
       SET
-        slug = ${d.slug},
-        eyebrow_ko = ${d.eyebrowKo},
-        title = ${d.title},
+        slug = ${finalSlug},
+        eyebrow_ko = ${finalEyebrowKo},
+        title = ${finalTitle},
         subtitle = ${d.subtitle || null},
         description = ${d.description},
         cta_label = ${d.ctaLabel},
         cta_href = ${d.ctaHref},
-        cloudinary_public_id = ${d.cloudinaryPublicId || null},
+        storage_key = ${d.storageKey || null},
         image_url = ${d.imageUrl},
         image_alt = ${d.imageAlt},
         video_url = ${d.videoUrl || null},
@@ -143,17 +156,21 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "Slide not found." }, { status: 404 });
     }
     revalidateDamiTags(["hero", "site"]);
-    return NextResponse.json({ ok: true, slide: rows[0] }, { status: 200 });
-  } catch (error) {
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to update hero slide" },
-      { status: 500 }
+      {
+        ok: true,
+        slide: { ...rows[0], title: finalTitle, eyebrowKo: finalEyebrowKo },
+        autoTranslated: resolved.autoTranslated,
+      },
+      { status: 200 }
     );
+  } catch (error) {
+    return safeErrorResponse("Failed to update hero slide.", error, 500);
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   try {
@@ -166,9 +183,6 @@ export async function DELETE(req: NextRequest) {
     revalidateDamiTags(["hero", "site"]);
     return NextResponse.json({ ok: true }, { status: 200 });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to delete slide" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to delete slide.", error, 500);
   }
 }

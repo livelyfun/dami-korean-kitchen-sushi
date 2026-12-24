@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { PageContentReveal } from "@/components/navigation/PageContentReveal";
 import type { SiteSettings } from "@/lib/types";
 
 interface PublicShellProps {
@@ -26,10 +25,14 @@ export function PublicShell({ settings, children }: PublicShellProps) {
         Skip to main content
       </a>
 
-      <Navbar phone={settings.phone} phoneHref={settings.phoneHref} />
+      <Navbar
+        phone={settings.phone}
+        phoneHref={settings.phoneHref}
+        socialLinks={settings.socialLinks}
+      />
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        <PageContentReveal>{children}</PageContentReveal>
+        {children}
       </main>
 
       <Footer settings={settings} />

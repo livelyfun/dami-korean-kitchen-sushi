@@ -1,13 +1,10 @@
 "use client";
 
-import { m, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { CINEMA_EASE, MOTION_DURATIONS, VIEWPORT_ONCE } from "@/lib/motion";
 import { Cinematic3DCard } from "@/components/three/Cinematic3DCard";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 
 export function StorySection() {
-  const prefersReducedMotion = useReducedMotion();
   return (
     <section
       id="story"
@@ -16,16 +13,7 @@ export function StorySection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          <m.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={VIEWPORT_ONCE}
-            transition={{
-              duration: prefersReducedMotion ? 0 : MOTION_DURATIONS.base,
-              ease: CINEMA_EASE,
-            }}
-            className="lg:col-span-7"
-          >
+          <div className="lg:col-span-7">
             <p
               lang="ko"
               className="font-[family-name:var(--font-noto-serif-kr)] text-xs tracking-[0.26em] text-[#E8C476]"
@@ -53,35 +41,25 @@ export function StorySection() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
-              <TransitionLink
+              <Link
                 href="/reservations"
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-7 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:from-[#F5D993] hover:to-[#E8C476] transition-all"
               >
                 Reserve Your Evening
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </TransitionLink>
-              <TransitionLink
+              </Link>
+              <Link
                 href="/korean-dining-guide"
                 className="inline-flex h-12 items-center justify-center rounded-full border border-[#F5F1E8]/25 bg-white/[0.03] px-7 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] hover:border-[#E8C476] hover:text-[#F5D993] transition-colors"
               >
                 Korean Dining Guide
-              </TransitionLink>
+              </Link>
             </div>
-          </m.div>
+          </div>
 
-          <m.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={VIEWPORT_ONCE}
-            transition={{
-              duration: prefersReducedMotion ? 0 : MOTION_DURATIONS.base,
-              delay: 0.08,
-              ease: CINEMA_EASE,
-            }}
-            className="lg:col-span-5 grid grid-cols-2 gap-4"
-          >
+          <div className="lg:col-span-5 grid grid-cols-2 gap-4">
             {[
-              { value: "4.6★", label: "Google Maps Rating in Sector 1" },
+              { value: "4.7★", label: "Google Maps Rating in Sector 1" },
               { value: "24+", label: "Korean & Sushi Dishes Daily" },
               { value: "72h", label: "House Kimchi Fermentation" },
               { value: "106A", label: "Grigore Alexandrescu, Dorobanți" },
@@ -101,7 +79,7 @@ export function StorySection() {
                 </div>
               </Cinematic3DCard>
             ))}
-          </m.div>
+          </div>
         </div>
       </div>
     </section>

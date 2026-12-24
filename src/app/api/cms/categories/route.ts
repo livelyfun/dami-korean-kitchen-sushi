@@ -1,26 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { getSql } from "@/lib/db";
-import { requireCmsSession } from "@/lib/auth";
+import { requireCmsMutation, requireCmsSession } from "@/lib/auth";
 import { revalidateDamiTags } from "@/lib/cache-revalidate";
 import { parseJsonBody } from "@/lib/http";
+import { resolveBilingualPair, slugifyText } from "@/lib/translate";
+import {
+  cmsCreateCategorySchema,
+  cmsUpdateCategorySchema,
+  extractFieldErrors,
+} from "@/lib/validation";
+import { safeErrorResponse } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
-
-const categorySchema = z.object({
-  id: z.number().int().positive().optional(),
-  slug: z
-    .string()
-    .trim()
-    .min(2)
-    .max(64)
-    .regex(/^[a-z0-9-]+$/, "Slug must contain only lowercase letters, numbers, and hyphens."),
-  name: z.string().trim().min(2).max(100),
-  nameKo: z.string().trim().min(1).max(80),
-  description: z.string().trim().max(400).nullable().optional(),
-  sortOrder: z.coerce.number().int().min(0).max(999).default(1),
-  isActive: z.boolean().default(true),
-});
 
 export async function GET(req: NextRequest) {
   const auth = await requireCmsSession();
@@ -75,71 +66,96 @@ export async function GET(req: NextRequest) {
       totalPages,
     });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to load categories" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to load categories.", error, 500);
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = categorySchema.safeParse(parsedBody.data);
+    const parsed = cmsCreateCategorySchema.safeParse(parsedBody.data);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message || "Invalid category data." },
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid category data.",
+          fieldErrors: extractFieldErrors(parsed.error),
+        },
         { status: 400 }
       );
     }
 
     const d = parsed.data;
+    const resolved = await resolveBilingualPair({
+      english: d.name,
+      korean: d.nameKo,
+    });
+    const finalName = resolved.english.slice(0, 100);
+    const finalNameKo = resolved.korean.slice(0, 80);
+    const finalSlug = d.slug || slugifyText(finalName, "category");
+
     const sql = getSql();
     const rows = await sql`
       INSERT INTO menu_categories (slug, name, name_ko, description, sort_order, is_active, updated_at)
-      VALUES (${d.slug}, ${d.name}, ${d.nameKo}, ${d.description || null}, ${d.sortOrder}, ${d.isActive}, NOW())
+      VALUES (${finalSlug}, ${finalName}, ${finalNameKo}, ${d.description || null}, ${d.sortOrder}, ${d.isActive}, NOW())
       RETURNING id, slug, name
     `;
 
     revalidateDamiTags(["menu", "site"]);
-    return NextResponse.json({ ok: true, category: rows[0] }, { status: 201 });
-  } catch (error) {
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to create category" },
-      { status: 500 }
+      {
+        ok: true,
+        category: { ...rows[0], name: finalName, nameKo: finalNameKo },
+        autoTranslated: resolved.autoTranslated,
+      },
+      { status: 201 }
     );
+  } catch (error) {
+    return safeErrorResponse("Failed to create category.", error, 500);
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = categorySchema.extend({ id: z.coerce.number().int().positive() }).safeParse(parsedBody.data);
+    const parsed = cmsUpdateCategorySchema.safeParse(parsedBody.data);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message || "Invalid category update." },
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid category update.",
+          fieldErrors: extractFieldErrors(parsed.error),
+        },
         { status: 400 }
       );
     }
 
     const d = parsed.data;
+    const resolved = await resolveBilingualPair({
+      english: d.name,
+      korean: d.nameKo,
+    });
+    const finalName = resolved.english.slice(0, 100);
+    const finalNameKo = resolved.korean.slice(0, 80);
+    const finalSlug = d.slug || slugifyText(finalName, "category");
+
     const sql = getSql();
     const rows = await sql`
       UPDATE menu_categories
       SET
-        slug = ${d.slug},
-        name = ${d.name},
-        name_ko = ${d.nameKo},
+        slug = ${finalSlug},
+        name = ${finalName},
+        name_ko = ${finalNameKo},
         description = ${d.description || null},
         sort_order = ${d.sortOrder},
         is_active = ${d.isActive},
@@ -153,17 +169,21 @@ export async function PATCH(req: NextRequest) {
     }
 
     revalidateDamiTags(["menu", "site"]);
-    return NextResponse.json({ ok: true, category: rows[0] }, { status: 200 });
-  } catch (error) {
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to update category" },
-      { status: 500 }
+      {
+        ok: true,
+        category: { ...rows[0], name: finalName, nameKo: finalNameKo },
+        autoTranslated: resolved.autoTranslated,
+      },
+      { status: 200 }
     );
+  } catch (error) {
+    return safeErrorResponse("Failed to update category.", error, 500);
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   try {
@@ -176,9 +196,6 @@ export async function DELETE(req: NextRequest) {
     revalidateDamiTags(["menu", "site"]);
     return NextResponse.json({ ok: true }, { status: 200 });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to delete category" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to delete category.", error, 500);
   }
 }

@@ -23,14 +23,18 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   email: "reservations@dami-bucharest.ro",
   hoursWeekday: "Mon – Sat: 12:00 – 22:00",
   hoursSunday: "Sun: 12:00 – 21:00",
-  rating: 4.6,
-  reviewCount: 480,
+  rating: 4.7,
+  reviewCount: 373,
   mapsUrl: "https://maps.app.goo.gl/2SFVWNafPgPizGD88",
   coordinates: {
     lat: 44.451934,
     lng: 26.0982053,
   },
   priceRange: "$$",
+  socialLinks: {
+    facebook: "https://www.facebook.com/pages/Dami-Korean-restaurant/202458149792893",
+    instagram: "https://www.instagram.com/explore/tags/damibucharest/",
+  },
   videoUrls: {
     heroCinematic: "/videos/dami-hero-cinematic.mp4",
     locationMapTour: "/videos/dami-location-map-tour.mp4",
@@ -56,6 +60,10 @@ export const getSiteSettings = unstable_cache(
           coordinates: {
             ...DEFAULT_SITE_SETTINGS.coordinates,
             ...(val.coordinates ?? {}),
+          },
+          socialLinks: {
+            ...DEFAULT_SITE_SETTINGS.socialLinks,
+            ...(val.socialLinks ?? {}),
           },
           videoUrls: {
             ...DEFAULT_SITE_SETTINGS.videoUrls!,
@@ -85,7 +93,7 @@ export const getHeroSlides = unstable_cache(
         description,
         cta_label AS "ctaLabel",
         cta_href AS "ctaHref",
-        cloudinary_public_id AS "cloudinaryPublicId",
+        storage_key AS "storageKey",
         image_url AS "imageUrl",
         image_alt AS "imageAlt",
         video_url AS "videoUrl",
@@ -140,7 +148,7 @@ export const getMenuItems = unstable_cache(
         mi.spice_level AS "spiceLevel",
         mi.dietary_tags AS "dietaryTags",
         mi.is_signature AS "isSignature",
-        mi.cloudinary_public_id AS "cloudinaryPublicId",
+        mi.storage_key AS "storageKey",
         mi.image_url AS "imageUrl",
         mi.image_alt AS "imageAlt",
         mi.sort_order AS "sortOrder"
@@ -173,7 +181,7 @@ export const getSignatureDishes = unstable_cache(
         mi.spice_level AS "spiceLevel",
         mi.dietary_tags AS "dietaryTags",
         mi.is_signature AS "isSignature",
-        mi.cloudinary_public_id AS "cloudinaryPublicId",
+        mi.storage_key AS "storageKey",
         mi.image_url AS "imageUrl",
         mi.image_alt AS "imageAlt",
         mi.sort_order AS "sortOrder"

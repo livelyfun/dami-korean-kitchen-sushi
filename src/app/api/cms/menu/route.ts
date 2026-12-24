@@ -1,35 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { getSql } from "@/lib/db";
-import { requireCmsSession } from "@/lib/auth";
+import { requireCmsMutation, requireCmsSession } from "@/lib/auth";
 import { revalidateDamiTags } from "@/lib/cache-revalidate";
 import { parseJsonBody } from "@/lib/http";
+import { resolveBilingualPair, slugifyText } from "@/lib/translate";
+import {
+  cmsCreateMenuItemSchema,
+  cmsUpdateMenuItemSchema,
+  extractFieldErrors,
+} from "@/lib/validation";
+import { safeErrorResponse } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
-
-const menuItemSchema = z.object({
-  id: z.number().int().positive().optional(),
-  categoryId: z.coerce.number().int().positive(),
-  slug: z
-    .string()
-    .trim()
-    .min(2)
-    .max(80)
-    .regex(/^[a-z0-9-]+$/, "Slug must contain only lowercase letters, numbers, and hyphens."),
-  name: z.string().trim().min(2).max(120),
-  nameKo: z.string().trim().min(1).max(80),
-  description: z.string().trim().min(5).max(500),
-  priceRon: z.coerce.number().positive().max(9999),
-  weightGrams: z.coerce.number().int().positive().max(5000).nullable().optional(),
-  spiceLevel: z.coerce.number().int().min(0).max(3).default(0),
-  dietaryTags: z.array(z.string().trim().min(1)).default([]),
-  isSignature: z.boolean().default(false),
-  isAvailable: z.boolean().default(true),
-  cloudinaryPublicId: z.string().trim().nullable().optional(),
-  imageUrl: z.string().trim().nullable().optional(),
-  imageAlt: z.string().trim().nullable().optional(),
-  sortOrder: z.coerce.number().int().min(0).max(999).default(10),
-});
 
 export async function GET(req: NextRequest) {
   const auth = await requireCmsSession();
@@ -62,7 +44,7 @@ export async function GET(req: NextRequest) {
         mi.dietary_tags AS "dietaryTags",
         mi.is_signature AS "isSignature",
         mi.is_available AS "isAvailable",
-        mi.cloudinary_public_id AS "cloudinaryPublicId",
+        mi.storage_key AS "storageKey",
         mi.image_url AS "imageUrl",
         mi.image_alt AS "imageAlt",
         mi.sort_order AS "sortOrder"
@@ -106,82 +88,107 @@ export async function GET(req: NextRequest) {
       totalPages,
     });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to load menu items" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to load menu items.", error, 500);
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = menuItemSchema.safeParse(parsedBody.data);
+    const parsed = cmsCreateMenuItemSchema.safeParse(parsedBody.data);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message || "Invalid dish data." },
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid dish data.",
+          fieldErrors: extractFieldErrors(parsed.error),
+        },
         { status: 400 }
       );
     }
 
     const d = parsed.data;
+    const resolved = await resolveBilingualPair({
+      english: d.name,
+      korean: d.nameKo,
+    });
+    const finalName = resolved.english.slice(0, 120);
+    const finalNameKo = resolved.korean.slice(0, 80);
+    const finalSlug = d.slug || slugifyText(finalName, "dish");
+
     const sql = getSql();
     const rows = await sql`
       INSERT INTO menu_items (
         category_id, slug, name, name_ko, description, price_ron, weight_grams,
         spice_level, dietary_tags, is_signature, is_available,
-        cloudinary_public_id, image_url, image_alt, sort_order, updated_at
+        storage_key, image_url, image_alt, sort_order, updated_at
       )
       VALUES (
-        ${d.categoryId}, ${d.slug}, ${d.name}, ${d.nameKo}, ${d.description},
+        ${d.categoryId}, ${finalSlug}, ${finalName}, ${finalNameKo}, ${d.description},
         ${d.priceRon}, ${d.weightGrams ?? null}, ${d.spiceLevel}, ${d.dietaryTags},
         ${d.isSignature}, ${d.isAvailable},
-        ${d.cloudinaryPublicId || null}, ${d.imageUrl || null}, ${d.imageAlt || null},
+        ${d.storageKey || null}, ${d.imageUrl || null}, ${d.imageAlt || null},
         ${d.sortOrder}, NOW()
       )
       RETURNING id, slug, name
     `;
 
     revalidateDamiTags(["menu", "site"]);
-    return NextResponse.json({ ok: true, item: rows[0] }, { status: 201 });
-  } catch (error) {
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to create menu item" },
-      { status: 500 }
+      {
+        ok: true,
+        item: { ...rows[0], name: finalName, nameKo: finalNameKo },
+        autoTranslated: resolved.autoTranslated,
+      },
+      { status: 201 }
     );
+  } catch (error) {
+    return safeErrorResponse("Failed to create menu item.", error, 500);
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = menuItemSchema.extend({ id: z.coerce.number().int().positive() }).safeParse(parsedBody.data);
+    const parsed = cmsUpdateMenuItemSchema.safeParse(parsedBody.data);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message || "Invalid dish update payload." },
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid dish update payload.",
+          fieldErrors: extractFieldErrors(parsed.error),
+        },
         { status: 400 }
       );
     }
 
     const d = parsed.data;
+    const resolved = await resolveBilingualPair({
+      english: d.name,
+      korean: d.nameKo,
+    });
+    const finalName = resolved.english.slice(0, 120);
+    const finalNameKo = resolved.korean.slice(0, 80);
+    const finalSlug = d.slug || slugifyText(finalName, "dish");
+
     const sql = getSql();
     const rows = await sql`
       UPDATE menu_items
       SET
         category_id = ${d.categoryId},
-        slug = ${d.slug},
-        name = ${d.name},
-        name_ko = ${d.nameKo},
+        slug = ${finalSlug},
+        name = ${finalName},
+        name_ko = ${finalNameKo},
         description = ${d.description},
         price_ron = ${d.priceRon},
         weight_grams = ${d.weightGrams ?? null},
@@ -189,7 +196,7 @@ export async function PATCH(req: NextRequest) {
         dietary_tags = ${d.dietaryTags},
         is_signature = ${d.isSignature},
         is_available = ${d.isAvailable},
-        cloudinary_public_id = ${d.cloudinaryPublicId || null},
+        storage_key = ${d.storageKey || null},
         image_url = ${d.imageUrl || null},
         image_alt = ${d.imageAlt || null},
         sort_order = ${d.sortOrder},
@@ -203,17 +210,21 @@ export async function PATCH(req: NextRequest) {
     }
 
     revalidateDamiTags(["menu", "site"]);
-    return NextResponse.json({ ok: true, item: rows[0] }, { status: 200 });
-  } catch (error) {
     return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to update dish" },
-      { status: 500 }
+      {
+        ok: true,
+        item: { ...rows[0], name: finalName, nameKo: finalNameKo },
+        autoTranslated: resolved.autoTranslated,
+      },
+      { status: 200 }
     );
+  } catch (error) {
+    return safeErrorResponse("Failed to update dish.", error, 500);
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   try {
@@ -227,9 +238,6 @@ export async function DELETE(req: NextRequest) {
     revalidateDamiTags(["menu", "site"]);
     return NextResponse.json({ ok: true }, { status: 200 });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to delete dish" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to delete dish.", error, 500);
   }
 }

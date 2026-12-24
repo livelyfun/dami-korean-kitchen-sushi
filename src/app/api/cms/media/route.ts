@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { deleteObjectFromS3, isAwsMediaConfigured } from "@/lib/aws-media";
 import { getSql } from "@/lib/db";
-import { requireCmsSession } from "@/lib/auth";
+import { requireCmsMutation, requireCmsSession } from "@/lib/auth";
+import { safeErrorResponse } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +20,7 @@ export async function GET(req: NextRequest) {
     const rows = await sql`
       SELECT
         id,
-        cloudinary_public_id AS "cloudinaryPublicId",
+        storage_key AS "storageKey",
         secure_url AS "secureUrl",
         width,
         height,
@@ -32,7 +34,7 @@ export async function GET(req: NextRequest) {
 
     const filtered = rows.filter((r) => {
       if (!q) return true;
-      const hay = `${r.cloudinaryPublicId} ${r.altText} ${r.folder} ${r.format || ""}`.toLowerCase();
+      const hay = `${r.storageKey} ${r.altText} ${r.folder} ${r.format || ""}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -50,29 +52,44 @@ export async function GET(req: NextRequest) {
       totalPages,
     });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to load media library" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to load media library.", error, 500);
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   try {
     const id = Number(req.nextUrl.searchParams.get("id"));
     if (!id || Number.isNaN(id)) {
-      return NextResponse.json({ ok: false, error: "Valid asset `id` is required." }, { status: 400 });
+      return NextResponse.json(
+        { ok: false, error: "Valid asset `id` is required." },
+        { status: 400 }
+      );
     }
     const sql = getSql();
+    const existing = await sql`
+      SELECT storage_key AS "storageKey"
+      FROM media_assets
+      WHERE id = ${id}
+      LIMIT 1
+    `;
+    const storageKey =
+      typeof existing[0]?.storageKey === "string" ? existing[0].storageKey : null;
+
     await sql`DELETE FROM media_assets WHERE id = ${id}`;
+
+    if (storageKey && storageKey.startsWith("dami/") && isAwsMediaConfigured()) {
+      try {
+        await deleteObjectFromS3(storageKey);
+      } catch (err) {
+        console.error(`[dami-media] Failed to delete S3 object ${storageKey}:`, err);
+      }
+    }
+
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to delete asset record" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to delete asset record.", error, 500);
   }
 }

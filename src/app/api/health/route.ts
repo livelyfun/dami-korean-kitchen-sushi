@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
-import { isCloudinaryConfigured } from "@/lib/cloudinary";
+import { getMediaCdnBaseUrl, isAwsMediaConfigured } from "@/lib/aws-media";
 
 export const dynamic = "force-dynamic";
 
@@ -19,13 +19,12 @@ export async function GET() {
       {
         ok: true,
         service: "Dami Korean Kitchen & Sushi",
-        database: row.database ?? "neondb",
+        database: row.database ?? "postgres",
+        databaseProvider: "aws-aurora-postgresql",
         serverTime: row.server_time,
-        cloudinaryConfigured: isCloudinaryConfigured(),
-        cloudinaryCloudName:
-          process.env.CLOUDINARY_CLOUD_NAME ||
-          process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
-          null,
+        mediaProvider: "aws-s3-cloudfront",
+        mediaConfigured: isAwsMediaConfigured(),
+        mediaCdnUrl: getMediaCdnBaseUrl(),
       },
       { status: 200 }
     );
@@ -33,8 +32,10 @@ export async function GET() {
     return NextResponse.json(
       {
         ok: false,
+        databaseProvider: "aws-aurora-postgresql",
+        mediaProvider: "aws-s3-cloudfront",
         error: error instanceof Error ? error.message : "Database health check failed",
-        cloudinaryConfigured: isCloudinaryConfigured(),
+        mediaConfigured: isAwsMediaConfigured(),
       },
       { status: 500 }
     );

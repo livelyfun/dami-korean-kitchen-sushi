@@ -4,7 +4,7 @@ import { ArrowRight, Fish, Sparkles } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { StructuredData } from "@/components/StructuredData";
 import { Cinematic3DCard } from "@/components/three/Cinematic3DCard";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import { SmartImage } from "@/components/media/SmartImage";
 import { getMenuItems, getSiteSettings } from "@/lib/queries";
 
@@ -74,19 +74,19 @@ export default async function SushiBarPage() {
             platter (115 lei) daily.
           </p>
           <div className="mt-8 flex flex-wrap gap-3.5">
-            <TransitionLink
+            <Link
               href="/reservations?seating=Sushi+Counter"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-7 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:from-[#F5D993] hover:to-[#E8C476] transition-all"
             >
               Book Sushi Counter Seats
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </TransitionLink>
-            <TransitionLink
+            </Link>
+            <Link
               href="/menu?category=sushi-bar"
               className="inline-flex h-12 items-center rounded-full border border-white/25 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] hover:border-[#E8C476] hover:text-[#F5D993] transition-colors"
             >
               Open Full Sushi Filter
-            </TransitionLink>
+            </Link>
           </div>
         </div>
       </section>

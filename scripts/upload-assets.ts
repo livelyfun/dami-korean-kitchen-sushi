@@ -1,25 +1,27 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
-import { v2 as cloudinary } from "cloudinary";
+import {
+  getAwsMediaBucket,
+  getMediaCdnBaseUrl,
+  isAwsMediaConfigured,
+  uploadBufferToS3,
+} from "../src/lib/aws-media";
 
-const cloudName =
-  process.env.CLOUDINARY_CLOUD_NAME ||
-  process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-const apiKey = process.env.CLOUDINARY_API_KEY;
-const apiSecret = process.env.CLOUDINARY_API_SECRET;
-
-if (!cloudName || !apiKey || !apiSecret) {
-  console.error("Missing Cloudinary credentials in .env");
+if (!isAwsMediaConfigured()) {
+  console.error("Missing AWS_S3_BUCKET in .env");
   process.exit(1);
 }
 
-cloudinary.config({
-  cloud_name: cloudName,
-  api_key: apiKey,
-  api_secret: apiSecret,
-  secure: true,
-});
+const MIME_BY_EXT: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+};
 
 const assetsToUpload = [
   {
@@ -109,28 +111,23 @@ const assetsToUpload = [
 ];
 
 async function main() {
-  const manifestPath = path.resolve(process.cwd(), "scripts/cloudinary-manifest.json");
-  let existingManifest: Record<string, unknown> = {};
-  if (fs.existsSync(manifestPath)) {
-    try {
-      existingManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-    } catch {
-      existingManifest = {};
-    }
-  }
+  const bucket = getAwsMediaBucket();
+  const cdnBase = getMediaCdnBaseUrl();
+  console.log(`Uploading ${assetsToUpload.length} assets to s3://${bucket}/dami/ (CDN: ${cdnBase})...`);
 
+  const manifestPath = path.resolve(process.cwd(), "scripts/aws-media-manifest.json");
   const manifest: Record<
     string,
     {
-      publicId: string;
+      storageKey: string;
       secureUrl: string;
       optimizedUrl: string;
-      width: number;
-      height: number;
+      width: number | null;
+      height: number | null;
       format: string;
       alt: string;
     }
-  > = { ...(existingManifest as Record<string, never>) };
+  > = {};
 
   for (const item of assetsToUpload) {
     const absPath = path.resolve(process.cwd(), item.file);
@@ -139,33 +136,37 @@ async function main() {
       continue;
     }
 
-    const res = await cloudinary.uploader.upload(absPath, {
-      folder: "dami",
-      public_id: item.publicId,
-      overwrite: true,
-      resource_type: "image",
+    const ext = path.extname(absPath).toLowerCase();
+    const contentType = MIME_BY_EXT[ext] || "application/octet-stream";
+    const format = ext.replace(/^\./, "") || "bin";
+    const storageKey = `dami/${item.publicId}${ext}`;
+    const buffer = fs.readFileSync(absPath);
+
+    const { url } = await uploadBufferToS3({
+      buffer,
+      key: storageKey,
+      contentType,
+      cacheControl: "public, max-age=31536000, immutable",
     });
 
-    const optimizedUrl = `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto,dpr_auto/${res.public_id}`;
-
     manifest[item.key] = {
-      publicId: res.public_id,
-      secureUrl: res.secure_url,
-      optimizedUrl,
-      width: res.width,
-      height: res.height,
-      format: res.format,
+      storageKey,
+      secureUrl: url,
+      optimizedUrl: url,
+      width: null,
+      height: null,
+      format,
       alt: item.alt,
     };
 
-    console.log(`Uploaded ${item.key} -> ${res.public_id} (${res.width}x${res.height})`);
+    console.log(`Uploaded ${item.key} -> ${storageKey} (${buffer.length} bytes, ${contentType})`);
   }
 
-  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-  console.log(`Saved Cloudinary manifest to ${manifestPath}`);
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  console.log(`Saved AWS media manifest to ${manifestPath} (${Object.keys(manifest).length} assets).`);
 }
 
 main().catch((err) => {
-  console.error("Cloudinary upload failed:", err);
+  console.error("AWS S3 upload failed:", err);
   process.exit(1);
 });

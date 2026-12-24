@@ -2,24 +2,16 @@ import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import { randomBytes, scryptSync } from "node:crypto";
-import { neon } from "@neondatabase/serverless";
+import { closePool, getSql } from "../src/lib/db";
 
-const connectionString =
-  process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
-
-if (!connectionString) {
-  console.error("Missing DATABASE_URL_UNPOOLED or DATABASE_URL in environment.");
-  process.exit(1);
-}
-
-const sql = neon(connectionString);
+const sql = getSql();
 
 interface ManifestAsset {
-  publicId: string;
+  storageKey: string;
   secureUrl: string;
   optimizedUrl: string;
-  width: number;
-  height: number;
+  width: number | null;
+  height: number | null;
   format: string;
   alt: string;
 }
@@ -31,7 +23,7 @@ function hashPassword(password: string): string {
 }
 
 function loadManifest(): Record<string, ManifestAsset> {
-  const manifestPath = path.resolve(process.cwd(), "scripts/cloudinary-manifest.json");
+  const manifestPath = path.resolve(process.cwd(), "scripts/aws-media-manifest.json");
   if (!fs.existsSync(manifestPath)) {
     return {};
   }
@@ -42,17 +34,17 @@ function assetUrl(
   manifest: Record<string, ManifestAsset>,
   key: string,
   fallbackLocal: string
-): { publicId: string | null; url: string; alt: string } {
+): { storageKey: string | null; url: string; alt: string } {
   const found = manifest[key];
   if (found) {
     return {
-      publicId: found.publicId,
+      storageKey: found.storageKey,
       url: found.optimizedUrl,
       alt: found.alt,
     };
   }
   return {
-    publicId: null,
+    storageKey: null,
     url: fallbackLocal,
     alt: key,
   };
@@ -99,9 +91,9 @@ async function seedData() {
   // 1. Seed media_assets
   for (const [key, asset] of Object.entries(manifest)) {
     await sql`
-      INSERT INTO media_assets (cloudinary_public_id, secure_url, width, height, format, alt_text, folder)
-      VALUES (${asset.publicId}, ${asset.secureUrl}, ${asset.width}, ${asset.height}, ${asset.format}, ${asset.alt}, 'dami')
-      ON CONFLICT (cloudinary_public_id) DO UPDATE SET
+      INSERT INTO media_assets (storage_key, secure_url, width, height, format, alt_text, folder)
+      VALUES (${asset.storageKey}, ${asset.secureUrl}, ${asset.width}, ${asset.height}, ${asset.format}, ${asset.alt}, 'dami')
+      ON CONFLICT (storage_key) DO UPDATE SET
         secure_url = EXCLUDED.secure_url,
         width = EXCLUDED.width,
         height = EXCLUDED.height,
@@ -127,12 +119,16 @@ async function seedData() {
     email: "reservations@dami-bucharest.ro",
     hoursWeekday: "Mon – Sat: 12:00 – 22:00",
     hoursSunday: "Sun: 12:00 – 21:00",
-    rating: 4.6,
-    reviewCount: 480,
+    rating: 4.7,
+    reviewCount: 373,
     mapsUrl: "https://maps.app.goo.gl/2SFVWNafPgPizGD88",
     coordinates: { lat: 44.451934, lng: 26.0982053 },
     priceRange: "$$",
     logoUrl: logoAsset.url,
+    socialLinks: {
+      facebook: "https://www.facebook.com/pages/Dami-Korean-restaurant/202458149792893",
+      instagram: "https://www.instagram.com/explore/tags/damibucharest/",
+    },
     videoUrls: {
       heroCinematic: "/videos/dami-hero-cinematic.mp4",
       locationMapTour: "/videos/dami-location-map-tour.mp4",
@@ -144,7 +140,10 @@ async function seedData() {
     INSERT INTO site_settings (key, value, updated_at)
     VALUES ('restaurant_profile', ${JSON.stringify(restaurantProfile)}::jsonb, NOW())
     ON CONFLICT (key) DO UPDATE SET
-      value = ${JSON.stringify(restaurantProfile)}::jsonb || site_settings.value || jsonb_build_object('videoUrls', COALESCE(site_settings.value->'videoUrls', ${JSON.stringify(restaurantProfile.videoUrls)}::jsonb)),
+      value = ${JSON.stringify(restaurantProfile)}::jsonb || site_settings.value || jsonb_build_object(
+        'videoUrls', COALESCE(site_settings.value->'videoUrls', ${JSON.stringify(restaurantProfile.videoUrls)}::jsonb),
+        'socialLinks', COALESCE(site_settings.value->'socialLinks', ${JSON.stringify(restaurantProfile.socialLinks)}::jsonb)
+      ),
       updated_at = NOW()
   `;
 
@@ -166,7 +165,7 @@ async function seedData() {
         "Sizzling stone-pot bibimbap, slow-simmered Seoul stews, and freshly sliced sashimi crafted daily in Sector 1.",
       ctaLabel: "Explore the Menu",
       ctaHref: "/menu",
-      cloudinaryPublicId: heroBibimbap.publicId,
+      storageKey: heroBibimbap.storageKey,
       imageUrl: heroBibimbap.url,
       imageAlt: heroBibimbap.alt,
       videoUrl: "/videos/dami-hero-cinematic.mp4",
@@ -182,7 +181,7 @@ async function seedData() {
         "Soy-sesame marinated beef bulgogi and thick-cut samgyeopsal served with house-fermented kimchi, crisp lettuce wraps, and ssamjang.",
       ctaLabel: "Reserve a Table",
       ctaHref: "/reservations",
-      cloudinaryPublicId: heroKbbq.publicId,
+      storageKey: heroKbbq.storageKey,
       imageUrl: heroKbbq.url,
       imageAlt: heroKbbq.alt,
       videoUrl: "/videos/dami-signature-craft.mp4",
@@ -198,7 +197,7 @@ async function seedData() {
         "Hand-pressed salmon oshi, signature dragon rolls, and daily-cut sashimi balanced with delicate Korean culinary warmth.",
       ctaLabel: "View Sushi Menu",
       ctaHref: "/menu?category=sushi-bar",
-      cloudinaryPublicId: heroSushi.publicId,
+      storageKey: heroSushi.storageKey,
       imageUrl: heroSushi.url,
       imageAlt: heroSushi.alt,
       videoUrl: "/videos/dami-location-map-tour.mp4",
@@ -211,18 +210,18 @@ async function seedData() {
     await sql`
       INSERT INTO hero_slides (
         slug, eyebrow_ko, title, subtitle, description, cta_label, cta_href,
-        cloudinary_public_id, image_url, image_alt, video_url, poster_url,
+        storage_key, image_url, image_alt, video_url, poster_url,
         sort_order, is_active, updated_at
       )
       VALUES (
         ${s.slug}, ${s.eyebrowKo}, ${s.title}, ${s.subtitle}, ${s.description},
-        ${s.ctaLabel}, ${s.ctaHref}, ${s.cloudinaryPublicId}, ${s.imageUrl},
+        ${s.ctaLabel}, ${s.ctaHref}, ${s.storageKey}, ${s.imageUrl},
         ${s.imageAlt}, ${s.videoUrl}, ${s.posterUrl}, ${s.sortOrder}, TRUE, NOW()
       )
       ON CONFLICT (slug) DO UPDATE SET
         video_url = COALESCE(hero_slides.video_url, EXCLUDED.video_url),
         poster_url = COALESCE(hero_slides.poster_url, EXCLUDED.poster_url),
-        cloudinary_public_id = COALESCE(hero_slides.cloudinary_public_id, EXCLUDED.cloudinary_public_id),
+        storage_key = COALESCE(hero_slides.storage_key, EXCLUDED.storage_key),
         updated_at = NOW()
     `;
   }
@@ -646,13 +645,13 @@ async function seedData() {
       INSERT INTO menu_items (
         category_id, slug, name, name_ko, description, price_ron, weight_grams,
         spice_level, dietary_tags, is_signature, is_available,
-        cloudinary_public_id, image_url, image_alt, sort_order, updated_at
+        storage_key, image_url, image_alt, sort_order, updated_at
       )
       VALUES (
         ${categoryId}, ${item.slug}, ${item.name}, ${item.nameKo}, ${item.description},
         ${item.priceRon}, ${item.weightGrams}, ${item.spiceLevel}, ${item.dietaryTags},
         ${item.isSignature}, TRUE,
-        ${item.asset?.publicId ?? null}, ${item.asset?.url ?? null}, ${item.asset?.alt ?? null},
+        ${item.asset?.storageKey ?? null}, ${item.asset?.url ?? null}, ${item.asset?.alt ?? null},
         ${item.sortOrder}, NOW()
       )
       ON CONFLICT (slug) DO NOTHING
@@ -769,9 +768,13 @@ async function seedData() {
 }
 
 async function main() {
-  await runMigrations();
-  await seedAdminConfig();
-  await seedData();
+  try {
+    await runMigrations();
+    await seedAdminConfig();
+    await seedData();
+  } finally {
+    await closePool();
+  }
 }
 
 main().catch((err) => {

@@ -1,5 +1,6 @@
 import { MapPin, Phone, ExternalLink, Sparkles } from "lucide-react";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
+import { SocialLinks } from "@/components/SocialLinks";
 import type { SiteSettings } from "@/lib/types";
 
 interface FooterProps {
@@ -17,7 +18,7 @@ export function Footer({ settings }: FooterProps) {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
           {/* Lightweight Crisp Vector Hanok Crest (replaces 1.3 MB PNG) */}
           <div className="md:col-span-4 space-y-5">
-            <TransitionLink
+            <Link
               href="/"
               className="group inline-flex items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8C476]"
               aria-label="Dami Korean Kitchen & Sushi Home"
@@ -57,7 +58,7 @@ export function Footer({ settings }: FooterProps) {
                   다미 한식 &amp; 스시
                 </span>
               </span>
-            </TransitionLink>
+            </Link>
 
             <p className="max-w-sm text-sm leading-relaxed text-[#A1A1AA]">
               Authentic Korean B.B.Q, 72-hour fermented Seoul stews, and freshly
@@ -69,6 +70,8 @@ export function Footer({ settings }: FooterProps) {
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{settings.rating.toFixed(1)}★ · {settings.reviewCount}+ Google Maps Reviews</span>
             </div>
+
+            <SocialLinks socialLinks={settings.socialLinks} variant="pill" />
           </div>
 
           {/* Culinary Hubs */}
@@ -78,41 +81,41 @@ export function Footer({ settings }: FooterProps) {
             </h3>
             <ul className="space-y-2.5 text-sm text-[#D4D4D8]">
               <li>
-                <TransitionLink href="/menu" className="hover:text-[#F5D993] transition-colors">
+                <Link href="/menu" className="hover:text-[#F5D993] transition-colors">
                   Full Menu
-                </TransitionLink>
+                </Link>
               </li>
               <li>
-                <TransitionLink
+                <Link
                   href="/korean-bbq-bucharest"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   Korean B.B.Q
-                </TransitionLink>
+                </Link>
               </li>
               <li>
-                <TransitionLink
+                <Link
                   href="/sushi-bar-dorobanti"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   Sushi Bar
-                </TransitionLink>
+                </Link>
               </li>
               <li>
-                <TransitionLink
+                <Link
                   href="/lunch-special"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   Lunch Specials
-                </TransitionLink>
+                </Link>
               </li>
               <li>
-                <TransitionLink
+                <Link
                   href="/reservations"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   Reservations
-                </TransitionLink>
+                </Link>
               </li>
             </ul>
           </div>
@@ -124,44 +127,52 @@ export function Footer({ settings }: FooterProps) {
             </h3>
             <ul className="space-y-2.5 text-sm text-[#D4D4D8]">
               <li>
-                <TransitionLink
+                <Link
                   href="/korean-dining-guide"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   Dining Guide
-                </TransitionLink>
+                </Link>
               </li>
               <li>
-                <TransitionLink
+                <Link
+                  href="/blog"
+                  className="hover:text-[#F5D993] transition-colors"
+                >
+                  Blog &amp; Journal
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/#signatures"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   Signature Dishes
-                </TransitionLink>
+                </Link>
               </li>
               <li>
-                <TransitionLink
+                <Link
                   href="/#story"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   Our Story
-                </TransitionLink>
+                </Link>
               </li>
               <li>
-                <TransitionLink
+                <Link
                   href="/#location"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   Location &amp; Metro
-                </TransitionLink>
+                </Link>
               </li>
               <li>
-                <TransitionLink
+                <Link
                   href="/#faq"
                   className="hover:text-[#F5D993] transition-colors"
                 >
                   FAQs
-                </TransitionLink>
+                </Link>
               </li>
             </ul>
           </div>

@@ -4,7 +4,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import { MenuShowcase } from "@/components/MenuShowcase";
 import { MenuClientWrapper } from "@/components/menu/MenuClientWrapper";
 import { StructuredData } from "@/components/StructuredData";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import {
   getMenuCategories,
   getMenuItems,
@@ -67,18 +67,18 @@ export default async function MenuPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <TransitionLink
+            <Link
               href="/korean-dining-guide"
               className="inline-flex h-11 items-center rounded-full border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] hover:border-[#E8C476] hover:text-[#F5D993] transition-colors"
             >
               Dish Glossary
-            </TransitionLink>
-            <TransitionLink
+            </Link>
+            <Link
               href="/reservations"
               className="inline-flex h-11 items-center rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:from-[#F5D993] hover:to-[#E8C476] transition-all"
             >
               Reserve a Table
-            </TransitionLink>
+            </Link>
           </div>
         </div>
       </section>

@@ -1,5 +1,12 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { getSql } from "./db";
+import {
+  RESERVED_ADMIN_PREFIXES,
+  normalizeAdminPath,
+  validateAdminPath,
+} from "./validation";
+
+export { RESERVED_ADMIN_PREFIXES, normalizeAdminPath, validateAdminPath };
 
 export interface CmsAdminConfigRow {
   id: number;
@@ -8,65 +15,6 @@ export interface CmsAdminConfigRow {
   passwordHash: string;
   sessionVersion: number;
   updatedAt: string;
-}
-
-export const RESERVED_ADMIN_PREFIXES = [
-  "/",
-  "/api",
-  "/menu",
-  "/reservations",
-  "/cms-internal",
-  "/_next",
-  "/images",
-  "/videos",
-  "/data",
-  "/favicon.ico",
-  "/robots.txt",
-  "/sitemap.xml",
-  "/llms.txt",
-  "/llms-full.txt",
-] as const;
-
-export function normalizeAdminPath(raw: string): string {
-  let trimmed = raw.trim().toLowerCase();
-  if (!trimmed.startsWith("/")) {
-    trimmed = `/${trimmed}`;
-  }
-  if (trimmed.length > 1) {
-    trimmed = trimmed.replace(/\/+$/, "");
-  }
-  return trimmed;
-}
-
-export function validateAdminPath(raw: string): { ok: true; path: string } | { ok: false; error: string } {
-  const normalized = normalizeAdminPath(raw);
-  if (normalized.length < 2 || normalized.length > 64) {
-    return {
-      ok: false,
-      error: "Admin path must be between 2 and 64 characters (e.g. /admin or /dami-portal).",
-    };
-  }
-  if (!/^\/[a-z0-9][a-z0-9/-]*$/.test(normalized) || normalized.includes("//") || normalized.endsWith("-")) {
-    return {
-      ok: false,
-      error: "Admin path must start with '/' and contain only lowercase letters, numbers, hyphens, or single slashes.",
-    };
-  }
-  for (const reserved of RESERVED_ADMIN_PREFIXES) {
-    if (reserved === "/" && normalized === "/") {
-      return { ok: false, error: "Admin path cannot be '/'." };
-    }
-    if (
-      reserved !== "/" &&
-      (normalized === reserved || normalized.startsWith(`${reserved}/`))
-    ) {
-      return {
-        ok: false,
-        error: `Admin path '${normalized}' conflicts with reserved public or system route '${reserved}'.`,
-      };
-    }
-  }
-  return { ok: true, path: normalized };
 }
 
 export function hashPassword(password: string): string {

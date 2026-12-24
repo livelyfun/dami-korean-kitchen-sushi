@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { SmartImage } from "@/components/media/SmartImage";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import type { MenuItem } from "@/lib/types";
 
 interface SpatialDishCarousel3DProps {
@@ -279,12 +279,12 @@ export function SpatialDishCarousel3D({
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             Inspect Craft
           </button>
-          <TransitionLink
+          <Link
             href={`/menu?category=${activeDish.categorySlug}`}
             className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D4D4D8] hover:text-[#F5D993] transition-colors"
           >
             Explore Category →
-          </TransitionLink>
+          </Link>
         </div>
 
         {/* Orbital Selector Pills */}

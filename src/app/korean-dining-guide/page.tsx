@@ -3,7 +3,7 @@ import { BookOpen, Flame, Leaf, MapPin, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { StructuredData } from "@/components/StructuredData";
 import { PressFactSheetClient } from "@/components/guide/PressFactSheetClient";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import { getMenuItems, getSiteSettings } from "@/lib/queries";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -266,18 +266,18 @@ export default async function KoreanDiningGuidePage() {
               online instant fără comisioane sau la telefon {settings.phone}.
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
-              <TransitionLink
+              <Link
                 href="/reservations"
                 className="inline-flex h-10 items-center rounded-full bg-[#E8C476] px-6 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:bg-[#F5D993]"
               >
                 Rezervă masă / Reserve Table
-              </TransitionLink>
-              <TransitionLink
+              </Link>
+              <Link
                 href="/menu"
                 className="inline-flex h-10 items-center rounded-full border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] hover:border-[#E8C476] hover:text-[#F5D993]"
               >
                 Vezi meniul complet
-              </TransitionLink>
+              </Link>
             </div>
           </section>
         </div>

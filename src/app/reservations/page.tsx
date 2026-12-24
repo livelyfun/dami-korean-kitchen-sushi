@@ -5,6 +5,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import { ReservationExperience } from "@/components/interactive/ReservationExperience";
 import { ReservationForm } from "@/components/ReservationForm";
 import { StructuredData } from "@/components/StructuredData";
+import { SocialLinks } from "@/components/SocialLinks";
 import { getSiteSettings } from "@/lib/queries";
 
 export const revalidate = 300;
@@ -113,6 +114,15 @@ export default async function ReservationsPage() {
                   </a>
                 </div>
               </div>
+
+              {(settings.socialLinks?.facebook || settings.socialLinks?.instagram) && (
+                <div className="border-t border-white/8 pt-4">
+                  <p className="mb-2.5 text-sm font-semibold text-[#F5F1E8]">
+                    Follow Dami
+                  </p>
+                  <SocialLinks socialLinks={settings.socialLinks} variant="pill" />
+                </div>
+              )}
             </div>
           </aside>
         </div>

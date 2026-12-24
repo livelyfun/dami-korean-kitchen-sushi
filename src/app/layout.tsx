@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Noto_Serif_KR } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
-import { PageTransitionProvider } from "@/components/navigation/PageTransitionProvider";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -132,15 +131,22 @@ export default function RootLayout({
       <head>
         <link
           rel="preconnect"
-          href="https://res.cloudinary.com"
+          href={
+            process.env.NEXT_PUBLIC_AWS_MEDIA_CDN_URL ||
+            "https://d2ingrwsiy1sc2.cloudfront.net"
+          }
           crossOrigin="anonymous"
         />
-        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+        <link
+          rel="dns-prefetch"
+          href={
+            process.env.NEXT_PUBLIC_AWS_MEDIA_CDN_URL ||
+            "https://d2ingrwsiy1sc2.cloudfront.net"
+          }
+        />
       </head>
       <body className="min-h-screen bg-[#070709] text-[#F5F1E8] antialiased selection:bg-[#E8C476]/35 selection:text-[#F5F1E8]">
-        <MotionProvider>
-          <PageTransitionProvider>{children}</PageTransitionProvider>
-        </MotionProvider>
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

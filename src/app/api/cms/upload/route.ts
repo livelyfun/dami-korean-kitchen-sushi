@@ -1,18 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cloudinary, isCloudinaryConfigured, buildCloudinaryUrl } from "@/lib/cloudinary";
+import { isAwsMediaConfigured, uploadBufferToS3 } from "@/lib/aws-media";
 import { getSql } from "@/lib/db";
-import { requireCmsSession } from "@/lib/auth";
+import { requireCmsMutation } from "@/lib/auth";
 import { parseFormData } from "@/lib/http";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  safeErrorResponse,
+  validateUploadedFile,
+} from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
+const MIME_TO_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+};
+
 export async function POST(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
-  if (!isCloudinaryConfigured()) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit("cms-upload", ip, 20, 10 * 60_000);
+  if (!rl.allowed) {
+    return rateLimitResponse(
+      rl.retryAfterSec,
+      "Upload limit reached. Please wait a few minutes and try again."
+    );
+  }
+
+  if (!isAwsMediaConfigured()) {
     return NextResponse.json(
-      { ok: false, error: "Cloudinary credentials are not configured in .env." },
+      { ok: false, error: "AWS S3 media storage is not configured." },
       { status: 500 }
     );
   }
@@ -23,68 +48,75 @@ export async function POST(req: NextRequest) {
   try {
     const formData = parsedForm.data;
     const file = formData.get("file");
-    const altTextRaw = String(formData.get("altText") || "").trim();
-    const publicIdRaw = String(formData.get("publicId") || "").trim();
+    const altTextRaw = String(formData.get("altText") || "").trim().slice(0, 200);
+    const keyRaw = String(
+      formData.get("storageKey") || formData.get("publicId") || ""
+    ).trim();
 
     if (!(file instanceof File)) {
-      return NextResponse.json({ ok: false, error: "Please attach an image or video file." }, { status: 400 });
+      return NextResponse.json(
+        { ok: false, error: "Please attach an image or video file." },
+        { status: 400 }
+      );
     }
 
     const arrayBuf = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuf);
-    const resourceType = file.type.startsWith("video/") ? "video" : "image";
-    const safeBase = (publicIdRaw || file.name.replace(/\.[^.]+$/, ""))
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60);
-
-    const uploadResult = await new Promise<{
-      public_id: string;
-      secure_url: string;
-      width?: number;
-      height?: number;
-      format?: string;
-    }>((resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(
-        {
-          folder: "dami",
-          public_id: safeBase || undefined,
-          overwrite: true,
-          resource_type: resourceType,
-        },
-        (err, result) => {
-          if (err || !result) reject(err || new Error("Cloudinary upload failed."));
-          else resolve(result);
-        }
+    const fileCheck = validateUploadedFile(file, buffer);
+    if (!fileCheck.ok) {
+      return NextResponse.json(
+        { ok: false, error: fileCheck.error },
+        { status: 400 }
       );
-      stream.end(buffer);
+    }
+
+    const mime = (file.type || "").toLowerCase();
+    const ext = MIME_TO_EXT[mime];
+    if (!ext) {
+      return NextResponse.json(
+        { ok: false, error: "Unsupported file format." },
+        { status: 400 }
+      );
+    }
+
+    const rawBase = keyRaw || file.name.replace(/\.[^.]+$/, "");
+    const safeBase =
+      rawBase
+        .replace(/^dami\//i, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 60) || `upload-${Date.now()}`;
+
+    const storageKey = `dami/${safeBase}.${ext}`;
+    const { url: secureUrl } = await uploadBufferToS3({
+      buffer,
+      key: storageKey,
+      contentType: mime,
     });
 
-    const altText = altTextRaw || file.name.replace(/\.[^.]+$/, "");
+    const altText = altTextRaw || file.name.replace(/\.[^.]+$/, "").slice(0, 200);
     const sql = getSql();
     const rows = await sql`
       INSERT INTO media_assets (
-        cloudinary_public_id, secure_url, width, height, format, alt_text, folder
+        storage_key, secure_url, width, height, format, alt_text, folder
       )
       VALUES (
-        ${uploadResult.public_id},
-        ${uploadResult.secure_url},
-        ${uploadResult.width ?? null},
-        ${uploadResult.height ?? null},
-        ${uploadResult.format ?? null},
+        ${storageKey},
+        ${secureUrl},
+        ${null},
+        ${null},
+        ${ext},
         ${altText},
         'dami'
       )
-      ON CONFLICT (cloudinary_public_id) DO UPDATE SET
+      ON CONFLICT (storage_key) DO UPDATE SET
         secure_url = EXCLUDED.secure_url,
-        width = EXCLUDED.width,
-        height = EXCLUDED.height,
         format = EXCLUDED.format,
         alt_text = EXCLUDED.alt_text
       RETURNING
         id,
-        cloudinary_public_id AS "cloudinaryPublicId",
+        storage_key AS "storageKey",
         secure_url AS "secureUrl",
         width,
         height,
@@ -94,23 +126,15 @@ export async function POST(req: NextRequest) {
         created_at::text AS "createdAt"
     `;
 
-    const optimizedUrl =
-      resourceType === "image"
-        ? buildCloudinaryUrl(uploadResult.public_id)
-        : uploadResult.secure_url;
-
     return NextResponse.json(
       {
         ok: true,
         asset: rows[0],
-        optimizedUrl,
+        optimizedUrl: secureUrl,
       },
       { status: 201 }
     );
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Upload failed." },
-      { status: 500 }
-    );
+    return safeErrorResponse("Upload failed.", error, 500);
   }
 }

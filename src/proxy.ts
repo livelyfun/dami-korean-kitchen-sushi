@@ -10,6 +10,7 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/sushi-bar-dorobanti",
   "/lunch-special",
   "/korean-dining-guide",
+  "/blog",
 ]);
 
 export async function proxy(request: NextRequest) {
@@ -30,7 +31,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // 2. Fast-path allowlist for public routes -> zero DB latency
-  if (PUBLIC_EXACT_PATHS.has(pathname)) {
+  if (PUBLIC_EXACT_PATHS.has(pathname) || pathname.startsWith("/blog/")) {
     return NextResponse.next({
       request: { headers: cleanedHeaders },
     });

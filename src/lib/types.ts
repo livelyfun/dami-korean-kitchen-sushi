@@ -4,6 +4,11 @@ export interface SiteVideoUrls {
   signatureCraft: string;
 }
 
+export interface SiteSocialLinks {
+  facebook?: string;
+  instagram?: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   tagline: string;
@@ -27,6 +32,7 @@ export interface SiteSettings {
   };
   priceRange: string;
   logoUrl?: string;
+  socialLinks?: SiteSocialLinks;
   videoUrls?: SiteVideoUrls;
 }
 
@@ -39,7 +45,7 @@ export interface HeroSlide {
   description: string;
   ctaLabel: string;
   ctaHref: string;
-  cloudinaryPublicId: string | null;
+  storageKey: string | null;
   imageUrl: string;
   imageAlt: string;
   videoUrl?: string | null;
@@ -73,7 +79,7 @@ export interface MenuItem {
   dietaryTags: string[];
   isSignature: boolean;
   isAvailable?: boolean;
-  cloudinaryPublicId: string | null;
+  storageKey: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
   sortOrder: number;
@@ -116,7 +122,7 @@ export interface ReservationRecord {
 
 export interface MediaAsset {
   id: number;
-  cloudinaryPublicId: string;
+  storageKey: string;
   secureUrl: string;
   width: number | null;
   height: number | null;

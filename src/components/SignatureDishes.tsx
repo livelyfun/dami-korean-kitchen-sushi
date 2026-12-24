@@ -8,7 +8,7 @@ import { DishQuickViewDialog } from "@/components/interactive/DishQuickViewDialo
 import { Cinematic3DCard } from "@/components/three/Cinematic3DCard";
 import { LazyVideo } from "@/components/media/LazyVideo";
 import { CinemaReveal } from "@/components/motion/CinemaReveal";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import { getVerifiedVideoUrl } from "@/lib/motion";
 import type { MenuItem } from "@/lib/types";
 
@@ -106,13 +106,13 @@ export function SignatureDishes({
                     Authentic kitchen preparation filmed fresh at Strada Grigore
                     Alexandrescu 106A, Dorobanți.
                   </p>
-                  <TransitionLink
+                  <Link
                     href="/menu"
                     className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:from-[#F5D993] hover:to-[#E8C476] transition-all"
                   >
                     View Full Menu (24+ Dishes)
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </TransitionLink>
+                  </Link>
                 </div>
                 <div className="lg:col-span-7">
                   <LazyVideo
@@ -136,13 +136,13 @@ export function SignatureDishes({
                     Three Rituals Behind Every Plate
                   </h3>
                 </div>
-                <TransitionLink
+                <Link
                   href="/menu"
                   className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#070709] hover:from-[#F5D993] hover:to-[#E8C476] transition-all self-start md:self-auto"
                 >
                   View Full Menu
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </TransitionLink>
+                </Link>
               </div>
 
               <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -154,7 +154,7 @@ export function SignatureDishes({
                       maxTilt={5}
                       className="group rounded-sm border border-white/10 bg-[#121218] p-5 hover:border-[#E8C476]/45"
                     >
-                      <TransitionLink
+                      <Link
                         href={ch.href}
                         className="relative z-10 flex h-full flex-col gap-4"
                       >
@@ -185,7 +185,7 @@ export function SignatureDishes({
                             {ch.detail}
                           </p>
                         </div>
-                      </TransitionLink>
+                      </Link>
                     </Cinematic3DCard>
                   );
                 })}

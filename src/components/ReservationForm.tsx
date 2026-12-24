@@ -2,6 +2,12 @@
 
 import * as React from "react";
 import { AlertCircle, CheckCircle2, CalendarCheck } from "lucide-react";
+import {
+  extractFieldErrors,
+  getBucharestTodayYmd,
+  isSundayDate,
+  reservationFormSchema,
+} from "@/lib/validation";
 
 interface ConfirmedBooking {
   confirmationCode: string;
@@ -29,6 +35,13 @@ const TIME_SLOTS = [
   "21:00",
 ];
 
+function getTomorrowYmd(): string {
+  const today = getBucharestTodayYmd();
+  const [y, m, d] = today.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + 1));
+  return dt.toISOString().split("T")[0];
+}
+
 interface ReservationFormProps {
   selectedSeating?: string;
   onSeatingChange?: (zone: string) => void;
@@ -39,7 +52,6 @@ export function ReservationForm({
   onSeatingChange,
 }: ReservationFormProps) {
   const formRef = React.useRef<HTMLFormElement>(null);
-  const dateInputRef = React.useRef<HTMLInputElement>(null);
   const [internalSeating, setInternalSeating] = React.useState(
     selectedSeating || "Indoor Dining"
   );
@@ -48,116 +60,145 @@ export function ReservationForm({
     setInternalSeating(next);
     onSeatingChange?.(next);
   };
+
+  const [todayYmd, setTodayYmd] = React.useState("");
+  const [reservationDate, setReservationDate] = React.useState("");
+  const [reservationTime, setReservationTime] = React.useState("19:30");
+  const [specialRequests, setSpecialRequests] = React.useState("");
+  const [touched, setTouched] = React.useState<Record<string, boolean>>({});
+  const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [liveAnnouncement, setLiveAnnouncement] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [booking, setBooking] = React.useState<ConfirmedBooking | null>(null);
 
   React.useEffect(() => {
-    const input = dateInputRef.current;
-    if (!input) return;
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    const tomorrow = d.toISOString().split("T")[0];
-    input.min = tomorrow;
-    if (!input.value) {
-      input.value = tomorrow;
-    }
+    const raf = window.requestAnimationFrame(() => {
+      const today = getBucharestTodayYmd();
+      const tomorrow = getTomorrowYmd();
+      setTodayYmd(today);
+      setReservationDate((prev) => prev || tomorrow);
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, [booking]);
 
-  const syncFieldAria = React.useCallback(
-    (
-      el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
-      announce = false
-    ) => {
-      const errorId = el.dataset.error;
-      const hintId = el.dataset.hint;
-      let isUserInvalid = false;
-      try {
-        isUserInvalid = el.matches(":user-invalid");
-      } catch {
-        isUserInvalid = !el.validity.valid;
-      }
+  const sundaySelected = isSundayDate(reservationDate);
 
-      el.setAttribute("aria-invalid", isUserInvalid ? "true" : "false");
+  const readPayload = (form: HTMLFormElement) => {
+    const fd = new FormData(form);
+    return {
+      guestName: String(fd.get("guestName") || ""),
+      guestEmail: String(fd.get("guestEmail") || ""),
+      guestPhone: String(fd.get("guestPhone") || ""),
+      partySize: Number(fd.get("partySize") || 2),
+      reservationDate: String(fd.get("reservationDate") || reservationDate),
+      reservationTime: String(fd.get("reservationTime") || reservationTime),
+      seatingPreference: String(
+        fd.get("seatingPreference") || seating || "Indoor Dining"
+      ),
+      specialRequests: String(fd.get("specialRequests") || specialRequests),
+      companyFax: String(fd.get("companyFax") || ""),
+    };
+  };
 
-      const describedBy: string[] = [];
-      if (hintId) describedBy.push(hintId);
-      if (isUserInvalid && errorId) describedBy.push(errorId);
-
-      if (describedBy.length > 0) {
-        el.setAttribute("aria-describedby", describedBy.join(" "));
+  const validateSingleField = (fieldName: string, announce = false) => {
+    const form = formRef.current;
+    if (!form) return;
+    const parsed = reservationFormSchema.safeParse(readPayload(form));
+    if (parsed.success) {
+      setFieldErrors((prev) => {
+        if (!prev[fieldName]) return prev;
+        const next = { ...prev };
+        delete next[fieldName];
+        return next;
+      });
+      return;
+    }
+    const errs = extractFieldErrors(parsed.error);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (errs[fieldName]) {
+        next[fieldName] = errs[fieldName];
+        if (announce) setLiveAnnouncement(errs[fieldName]);
       } else {
-        el.removeAttribute("aria-describedby");
+        delete next[fieldName];
       }
+      return next;
+    });
+  };
 
-      if (announce && isUserInvalid && errorId) {
-        const errNode = document.getElementById(errorId);
-        if (errNode?.textContent) {
-          setLiveAnnouncement(errNode.textContent.trim());
-        }
-      }
-    },
-    []
-  );
+  const handleFieldBlur = (fieldName: string) => {
+    setTouched((prev) => ({ ...prev, [fieldName]: true }));
+    validateSingleField(fieldName, true);
+  };
+
+  const handleFieldInput = (fieldName: string) => {
+    if (touched[fieldName] || fieldErrors[fieldName]) {
+      validateSingleField(fieldName, false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setServerError(null);
 
     const form = e.currentTarget;
-    if (!form.checkValidity()) {
-      const controls = Array.from(
-        form.querySelectorAll<
-          HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-        >("input, select, textarea")
-      );
-      let firstInvalid: HTMLElement | null = null;
-      for (const ctrl of controls) {
-        if (!ctrl.validity.valid && !firstInvalid) {
-          firstInvalid = ctrl;
-        }
-        syncFieldAria(ctrl, false);
+    const payload = readPayload(form);
+    const parsed = reservationFormSchema.safeParse(payload);
+
+    if (!parsed.success) {
+      const errs = extractFieldErrors(parsed.error);
+      setFieldErrors(errs);
+      setTouched({
+        guestName: true,
+        guestPhone: true,
+        guestEmail: true,
+        partySize: true,
+        reservationDate: true,
+        reservationTime: true,
+        seatingPreference: true,
+        specialRequests: true,
+      });
+      const firstKey = Object.keys(errs).find((k) => k !== "_form");
+      if (firstKey) {
+        setLiveAnnouncement(errs[firstKey]);
+        form.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus();
+      } else if (errs._form) {
+        setServerError(errs._form);
+        setLiveAnnouncement(errs._form);
       }
-      firstInvalid?.focus();
-      form.reportValidity();
       return;
     }
 
+    setFieldErrors({});
     setSubmitting(true);
     try {
-      const formData = new FormData(form);
-      const payload = {
-        guestName: String(formData.get("guestName") || ""),
-        guestEmail: String(formData.get("guestEmail") || ""),
-        guestPhone: String(formData.get("guestPhone") || ""),
-        partySize: Number(formData.get("partySize") || 2),
-        reservationDate: String(formData.get("reservationDate") || ""),
-        reservationTime: String(formData.get("reservationTime") || "19:30"),
-        seatingPreference: String(
-          formData.get("seatingPreference") || seating || "Indoor Dining"
-        ),
-        specialRequests: String(formData.get("specialRequests") || ""),
-      };
-
       const res = await fetch("/api/reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(parsed.data),
       });
 
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setServerError(
-          json.hint
-            ? `${json.error} ${json.hint}`
-            : json.error || "Unable to complete reservation. Please try again."
-        );
+        if (json.fieldErrors && typeof json.fieldErrors === "object") {
+          setFieldErrors(json.fieldErrors as Record<string, string>);
+        }
+        const msg =
+          res.status === 429
+            ? json.error || "Too many reservation attempts. Please wait a few minutes."
+            : json.hint
+              ? `${json.error} ${json.hint}`
+              : json.error || "Unable to complete reservation. Please try again.";
+        setServerError(msg);
         setLiveAnnouncement(json.error || "Reservation submission failed.");
         return;
       }
 
       setBooking(json.reservation);
+      setSpecialRequests("");
+      setTouched({});
+      setFieldErrors({});
       setLiveAnnouncement(
         `Reservation confirmed. Your confirmation code is ${json.reservation.confirmationCode}.`
       );
@@ -230,8 +271,25 @@ export function ReservationForm({
     );
   }
 
-  const fieldClass =
-    "dami-field-control flex h-11 w-full rounded-sm border border-white/15 bg-[#0A0A0F] px-3.5 py-2 text-sm text-[#F5F1E8] placeholder:text-[#71717A] transition-colors focus-visible:outline-none focus-visible:border-[#E8C476] focus-visible:ring-2 focus-visible:ring-[#E8C476]/25";
+  const baseField =
+    "flex h-11 w-full rounded-sm border bg-[#0A0A0F] px-3.5 py-2 text-sm text-[#F5F1E8] placeholder:text-[#71717A] transition-colors focus-visible:outline-none focus-visible:border-[#E8C476] focus-visible:ring-2 focus-visible:ring-[#E8C476]/25";
+  const fieldClass = (name: string) =>
+    `${baseField} ${
+      fieldErrors[name]
+        ? "border-[#E85D4A] bg-[#C83E2B]/10"
+        : "border-white/15"
+    }`;
+
+  const errorText = (name: string) =>
+    fieldErrors[name] ? (
+      <p
+        id={`${name}-error`}
+        className="mt-1.5 flex items-center gap-1.5 text-xs text-[#F8988A]"
+      >
+        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>{fieldErrors[name]}</span>
+      </p>
+    ) : null;
 
   return (
     <>
@@ -243,8 +301,23 @@ export function ReservationForm({
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-5 rounded-sm border border-[#E8C476]/22 bg-[#101016] p-6 sm:p-8 shadow-[0_26px_65px_-28px_rgba(0,0,0,0.9)]"
+        className="relative space-y-5 rounded-sm border border-[#E8C476]/22 bg-[#101016] p-6 sm:p-8 shadow-[0_26px_65px_-28px_rgba(0,0,0,0.9)]"
       >
+        {/* Off-screen anti-spam honeypot field */}
+        <div
+          aria-hidden="true"
+          className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+        >
+          <label htmlFor="companyFax">Fax (leave blank)</label>
+          <input
+            id="companyFax"
+            name="companyFax"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
+
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label
@@ -265,20 +338,20 @@ export function ReservationForm({
               type="text"
               required
               minLength={2}
+              maxLength={100}
               autoComplete="name"
               placeholder="e.g. Elena Popescu"
-              aria-invalid="false"
-              aria-describedby="guestName-hint"
-              data-hint="guestName-hint"
-              data-error="guestName-error"
-              onBlur={(e) => syncFieldAria(e.currentTarget, true)}
-              onInput={(e) => syncFieldAria(e.currentTarget)}
-              className={fieldClass}
+              aria-invalid={Boolean(fieldErrors.guestName)}
+              aria-describedby={
+                fieldErrors.guestName
+                  ? "guestName-hint guestName-error"
+                  : "guestName-hint"
+              }
+              onBlur={() => handleFieldBlur("guestName")}
+              onInput={() => handleFieldInput("guestName")}
+              className={fieldClass("guestName")}
             />
-            <div id="guestName-error" className="dami-error-msg">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Please enter your full name (at least 2 characters).</span>
-            </div>
+            {errorText("guestName")}
           </div>
 
           <div>
@@ -292,7 +365,7 @@ export function ReservationForm({
               id="guestPhone-hint"
               className="mb-1.5 block text-xs text-[#A1A1AA]"
             >
-              Format: +40 7XX XXX XXX
+              Format: +40 7XX XXX XXX (7–15 digits)
             </span>
             <input
               id="guestPhone"
@@ -300,22 +373,20 @@ export function ReservationForm({
               type="tel"
               required
               minLength={6}
+              maxLength={30}
               autoComplete="tel"
               placeholder="+40 770 000 000"
-              aria-invalid="false"
-              aria-describedby="guestPhone-hint"
-              data-hint="guestPhone-hint"
-              data-error="guestPhone-error"
-              onBlur={(e) => syncFieldAria(e.currentTarget, true)}
-              onInput={(e) => syncFieldAria(e.currentTarget)}
-              className={fieldClass}
+              aria-invalid={Boolean(fieldErrors.guestPhone)}
+              aria-describedby={
+                fieldErrors.guestPhone
+                  ? "guestPhone-hint guestPhone-error"
+                  : "guestPhone-hint"
+              }
+              onBlur={() => handleFieldBlur("guestPhone")}
+              onInput={() => handleFieldInput("guestPhone")}
+              className={fieldClass("guestPhone")}
             />
-            <div id="guestPhone-error" className="dami-error-msg">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>
-                Enter a valid phone number so we can confirm your table.
-              </span>
-            </div>
+            {errorText("guestPhone")}
           </div>
         </div>
 
@@ -337,20 +408,21 @@ export function ReservationForm({
             name="guestEmail"
             type="email"
             required
+            maxLength={120}
             autoComplete="email"
+            spellCheck={false}
             placeholder="you@example.com"
-            aria-invalid="false"
-            aria-describedby="guestEmail-hint"
-            data-hint="guestEmail-hint"
-            data-error="guestEmail-error"
-            onBlur={(e) => syncFieldAria(e.currentTarget, true)}
-            onInput={(e) => syncFieldAria(e.currentTarget)}
-            className={fieldClass}
+            aria-invalid={Boolean(fieldErrors.guestEmail)}
+            aria-describedby={
+              fieldErrors.guestEmail
+                ? "guestEmail-hint guestEmail-error"
+                : "guestEmail-hint"
+            }
+            onBlur={() => handleFieldBlur("guestEmail")}
+            onInput={() => handleFieldInput("guestEmail")}
+            className={fieldClass("guestEmail")}
           />
-          <div id="guestEmail-error" className="dami-error-msg">
-            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Enter an email address in the format you@example.com.</span>
-          </div>
+          {errorText("guestEmail")}
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -372,9 +444,14 @@ export function ReservationForm({
               name="partySize"
               defaultValue="2"
               required
-              aria-invalid="false"
-              aria-describedby="partySize-hint"
-              className={fieldClass}
+              aria-invalid={Boolean(fieldErrors.partySize)}
+              aria-describedby={
+                fieldErrors.partySize
+                  ? "partySize-hint partySize-error"
+                  : "partySize-hint"
+              }
+              onChange={() => handleFieldInput("partySize")}
+              className={fieldClass("partySize")}
             >
               {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12].map((n) => (
                 <option key={n} value={n}>
@@ -382,6 +459,7 @@ export function ReservationForm({
                 </option>
               ))}
             </select>
+            {errorText("partySize")}
           </div>
 
           <div>
@@ -395,26 +473,36 @@ export function ReservationForm({
               id="reservationDate-hint"
               className="mb-1.5 block text-xs text-[#A1A1AA]"
             >
-              Open daily 12:00+
+              Today – 180 days ahead
             </span>
             <input
-              ref={dateInputRef}
               id="reservationDate"
               name="reservationDate"
               type="date"
               required
-              aria-invalid="false"
-              aria-describedby="reservationDate-hint"
-              data-hint="reservationDate-hint"
-              data-error="reservationDate-error"
-              onBlur={(e) => syncFieldAria(e.currentTarget, true)}
-              onChange={(e) => syncFieldAria(e.currentTarget)}
-              className={`${fieldClass} [color-scheme:dark]`}
+              min={todayYmd || undefined}
+              value={reservationDate}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                setReservationDate(nextDate);
+                if (isSundayDate(nextDate) && reservationTime === "21:00") {
+                  setReservationTime("20:30");
+                }
+                window.setTimeout(() => {
+                  validateSingleField("reservationDate", false);
+                  validateSingleField("reservationTime", false);
+                }, 0);
+              }}
+              onBlur={() => handleFieldBlur("reservationDate")}
+              aria-invalid={Boolean(fieldErrors.reservationDate)}
+              aria-describedby={
+                fieldErrors.reservationDate
+                  ? "reservationDate-hint reservationDate-error"
+                  : "reservationDate-hint"
+              }
+              className={`${fieldClass("reservationDate")} [color-scheme:dark]`}
             />
-            <div id="reservationDate-error" className="dami-error-msg">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Please choose today or a future date.</span>
-            </div>
+            {errorText("reservationDate")}
           </div>
 
           <div>
@@ -428,23 +516,36 @@ export function ReservationForm({
               id="reservationTime-hint"
               className="mb-1.5 block text-xs text-[#A1A1AA]"
             >
-              Sun closes 21:00
+              {sundaySelected ? "Sun last seating 20:30" : "Mon–Sat last seating 21:30"}
             </span>
             <select
               id="reservationTime"
               name="reservationTime"
-              defaultValue="19:30"
+              value={reservationTime}
+              onChange={(e) => {
+                setReservationTime(e.target.value);
+                window.setTimeout(() => validateSingleField("reservationTime", false), 0);
+              }}
+              onBlur={() => handleFieldBlur("reservationTime")}
               required
-              aria-invalid="false"
-              aria-describedby="reservationTime-hint"
-              className={fieldClass}
+              aria-invalid={Boolean(fieldErrors.reservationTime)}
+              aria-describedby={
+                fieldErrors.reservationTime
+                  ? "reservationTime-hint reservationTime-error"
+                  : "reservationTime-hint"
+              }
+              className={fieldClass("reservationTime")}
             >
-              {TIME_SLOTS.map((slot) => (
-                <option key={slot} value={slot}>
-                  {slot}
-                </option>
-              ))}
+              {TIME_SLOTS.map((slot) => {
+                const disabled = sundaySelected && slot === "21:00";
+                return (
+                  <option key={slot} value={slot} disabled={disabled}>
+                    {disabled ? `${slot} (Closed — Sun)` : slot}
+                  </option>
+                );
+              })}
             </select>
+            {errorText("reservationTime")}
           </div>
         </div>
 
@@ -467,7 +568,7 @@ export function ReservationForm({
             value={seating}
             onChange={(e) => setSeating(e.target.value)}
             aria-describedby="seating-hint"
-            className={fieldClass}
+            className={fieldClass("seatingPreference")}
           >
             <option value="Indoor Dining">Indoor Dining Room</option>
             <option value="Korean BBQ Table">Korean B.B.Q Table</option>
@@ -477,12 +578,17 @@ export function ReservationForm({
         </div>
 
         <div>
-          <label
-            htmlFor="specialRequests"
-            className="block text-sm font-medium text-[#F5F1E8]"
-          >
-            Allergies or Special Occasion
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="specialRequests"
+              className="block text-sm font-medium text-[#F5F1E8]"
+            >
+              Allergies or Special Occasion
+            </label>
+            <span className="text-[11px] text-[#A1A1AA] tabular-nums">
+              {specialRequests.length} / 500
+            </span>
+          </div>
           <span
             id="requests-hint"
             className="mb-1.5 block text-xs text-[#A1A1AA]"
@@ -493,10 +599,26 @@ export function ReservationForm({
             id="specialRequests"
             name="specialRequests"
             maxLength={500}
-            aria-describedby="requests-hint"
+            value={specialRequests}
+            onChange={(e) => {
+              setSpecialRequests(e.target.value);
+              handleFieldInput("specialRequests");
+            }}
+            onBlur={() => handleFieldBlur("specialRequests")}
+            aria-invalid={Boolean(fieldErrors.specialRequests)}
+            aria-describedby={
+              fieldErrors.specialRequests
+                ? "requests-hint specialRequests-error"
+                : "requests-hint"
+            }
             placeholder="Vegetarian bibimbap, shellfish allergy, anniversary table..."
-            className="flex min-h-[92px] w-full rounded-sm border border-white/15 bg-[#0A0A0F] px-3.5 py-2.5 text-sm text-[#F5F1E8] placeholder:text-[#71717A] transition-colors focus-visible:outline-none focus-visible:border-[#E8C476] focus-visible:ring-2 focus-visible:ring-[#E8C476]/25"
+            className={`flex min-h-[92px] w-full rounded-sm border bg-[#0A0A0F] px-3.5 py-2.5 text-sm text-[#F5F1E8] placeholder:text-[#71717A] transition-colors focus-visible:outline-none focus-visible:border-[#E8C476] focus-visible:ring-2 focus-visible:ring-[#E8C476]/25 ${
+              fieldErrors.specialRequests
+                ? "border-[#E85D4A] bg-[#C83E2B]/10"
+                : "border-white/15"
+            }`}
           />
+          {errorText("specialRequests")}
         </div>
 
         {serverError && (

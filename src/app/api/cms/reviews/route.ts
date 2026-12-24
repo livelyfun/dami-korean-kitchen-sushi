@@ -1,22 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { getSql } from "@/lib/db";
-import { requireCmsSession } from "@/lib/auth";
+import { requireCmsMutation, requireCmsSession } from "@/lib/auth";
 import { revalidateDamiTags } from "@/lib/cache-revalidate";
 import { parseJsonBody } from "@/lib/http";
+import {
+  cmsReviewSchema,
+  cmsUpdateReviewSchema,
+  extractFieldErrors,
+} from "@/lib/validation";
+import { safeErrorResponse } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
-
-const reviewSchema = z.object({
-  id: z.number().int().positive().optional(),
-  authorName: z.string().trim().min(2).max(80),
-  source: z.string().trim().min(2).max(60).default("Google Maps"),
-  rating: z.coerce.number().int().min(1).max(5).default(5),
-  quote: z.string().trim().min(5).max(600),
-  visitType: z.string().trim().max(80).nullable().optional(),
-  isFeatured: z.boolean().default(true),
-  sortOrder: z.coerce.number().int().min(0).max(999).default(1),
-});
 
 export async function GET(req: NextRequest) {
   const auth = await requireCmsSession();
@@ -68,25 +62,26 @@ export async function GET(req: NextRequest) {
       totalPages,
     });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to load reviews" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to load reviews.", error, 500);
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = reviewSchema.safeParse(parsedBody.data);
+    const parsed = cmsReviewSchema.safeParse(parsedBody.data);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message || "Invalid review payload." },
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid review payload.",
+          fieldErrors: extractFieldErrors(parsed.error),
+        },
         { status: 400 }
       );
     }
@@ -100,25 +95,26 @@ export async function POST(req: NextRequest) {
     revalidateDamiTags(["testimonials", "site"]);
     return NextResponse.json({ ok: true, review: rows[0] }, { status: 201 });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to add review" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to add review.", error, 500);
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   const parsedBody = await parseJsonBody(req);
   if (!parsedBody.ok) return parsedBody.response;
 
   try {
-    const parsed = reviewSchema.extend({ id: z.coerce.number().int().positive() }).safeParse(parsedBody.data);
+    const parsed = cmsUpdateReviewSchema.safeParse(parsedBody.data);
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message || "Invalid review update." },
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message || "Invalid review update.",
+          fieldErrors: extractFieldErrors(parsed.error),
+        },
         { status: 400 }
       );
     }
@@ -143,15 +139,12 @@ export async function PATCH(req: NextRequest) {
     revalidateDamiTags(["testimonials", "site"]);
     return NextResponse.json({ ok: true, review: rows[0] });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to update review" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to update review.", error, 500);
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const auth = await requireCmsSession();
+  const auth = await requireCmsMutation(req);
   if (!auth.ok) return auth.response;
 
   try {
@@ -164,9 +157,6 @@ export async function DELETE(req: NextRequest) {
     revalidateDamiTags(["testimonials", "site"]);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: error instanceof Error ? error.message : "Failed to delete review" },
-      { status: 500 }
-    );
+    return safeErrorResponse("Failed to delete review.", error, 500);
   }
 }

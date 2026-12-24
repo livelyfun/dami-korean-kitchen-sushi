@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ChevronLeft,
@@ -13,13 +12,12 @@ import {
   Star,
 } from "lucide-react";
 import {
-  CINEMA_EASE,
   MOTION_DURATIONS,
   getVerifiedVideoUrl,
   getWebmVariant,
 } from "@/lib/motion";
 import { SmartImage } from "@/components/media/SmartImage";
-import { TransitionLink } from "@/components/navigation/TransitionLink";
+import Link from "next/link";
 import type { HeroSlide } from "@/lib/types";
 
 const EmberAtmosphereCanvas = dynamic(
@@ -46,12 +44,23 @@ function getShortChapterLabel(slide: HeroSlide, idx: number): string {
 }
 
 export function HeroCarousel({ slides }: HeroCarouselProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
   const [index, setIndex] = React.useState(0);
   const [isPlaying, setIsPlaying] = React.useState(true);
   const [saveData, setSaveData] = React.useState(false);
   const [mountedSlides, setMountedSlides] = React.useState<number[]>([0]);
   const [showEmbers, setShowEmbers] = React.useState(false);
+
+  React.useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    const raf = window.requestAnimationFrame(sync);
+    mq.addEventListener("change", sync);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      mq.removeEventListener("change", sync);
+    };
+  }, []);
 
   const ensureSlidesMounted = React.useCallback((targets: number[]) => {
     setMountedSlides((prev) => {
@@ -254,7 +263,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                   src={slide.imageUrl}
                   alt={slide.imageAlt}
                   fill
-                  quality={80}
+                  quality={75}
                   priority={i === 0}
                   fetchPriority={i === 0 ? "high" : "low"}
                   loading={i === 0 ? "eager" : "lazy"}
@@ -325,62 +334,51 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               <span>Google Maps Verified · Dorobanți, Bucharest</span>
             </div>
 
-            <AnimatePresence mode="wait" initial={false}>
-              <m.div
-                key={active.slug}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.46,
-                  ease: CINEMA_EASE,
-                }}
-              >
-                <div className="mb-3 inline-flex items-center gap-3">
-                  <span
-                    className="h-px w-10 bg-gradient-to-r from-[#E8C476] to-transparent"
-                    aria-hidden="true"
-                  />
-                  <span
-                    lang="ko"
-                    className="font-[family-name:var(--font-noto-serif-kr)] text-xs sm:text-sm tracking-[0.26em] text-[#F5D993]"
-                  >
-                    {active.eyebrowKo}
-                  </span>
-                </div>
+            <div key={active.slug} className="hero-text-enter">
+              <div className="mb-3 inline-flex items-center gap-3">
+                <span
+                  className="h-px w-10 bg-gradient-to-r from-[#E8C476] to-transparent"
+                  aria-hidden="true"
+                />
+                <span
+                  lang="ko"
+                  className="font-[family-name:var(--font-noto-serif-kr)] text-xs sm:text-sm tracking-[0.26em] text-[#F5D993]"
+                >
+                  {active.eyebrowKo}
+                </span>
+              </div>
 
-                <h1 className="font-serif text-4xl sm:text-6xl lg:text-[4.35rem] font-semibold leading-[1.03] tracking-tight text-[#F5F1E8]">
-                  {active.title}
-                </h1>
+              <h1 className="font-serif text-4xl sm:text-6xl lg:text-[4.35rem] font-semibold leading-[1.03] tracking-tight text-[#F5F1E8]">
+                {active.title}
+              </h1>
 
-                <p className="mt-6 text-sm sm:text-base lg:text-lg leading-relaxed text-[#D4D4D8] max-w-xl">
-                  {active.description}
-                </p>
+              <p className="mt-6 text-sm sm:text-base lg:text-lg leading-relaxed text-[#D4D4D8] max-w-xl">
+                {active.description}
+              </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                  <TransitionLink
-                    href={active.ctaHref}
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-7 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#070709] shadow-[0_0_32px_rgba(232,196,118,0.28)] transition-all hover:scale-[1.03] hover:from-[#F5D993] hover:to-[#E8C476]"
-                  >
-                    {active.ctaLabel}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </TransitionLink>
-                  <TransitionLink
-                    href="/reservations"
-                    className="inline-flex h-12 items-center justify-center rounded-full border border-[#F5F1E8]/30 bg-white/[0.04] px-7 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] backdrop-blur-md transition-colors hover:border-[#F5D993] hover:text-[#F5D993]"
-                  >
-                    Book a Table
-                  </TransitionLink>
-                </div>
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  href={active.ctaHref}
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#E8C476] to-[#D4A752] px-7 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#070709] shadow-[0_0_32px_rgba(232,196,118,0.28)] transition-all hover:scale-[1.03] hover:from-[#F5D993] hover:to-[#E8C476]"
+                >
+                  {active.ctaLabel}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/reservations"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-[#F5F1E8]/30 bg-white/[0.04] px-7 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] backdrop-blur-md transition-colors hover:border-[#F5D993] hover:text-[#F5D993]"
+                >
+                  Book a Table
+                </Link>
+              </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-4 text-xs text-[#C4C4CC]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#E8C476]" aria-hidden="true" />
-                    Strada Grigore Alexandrescu 106A, Sector 1 · 6 min from Piața Victoriei Metro
-                  </span>
-                </div>
-              </m.div>
-            </AnimatePresence>
+              <div className="mt-8 flex flex-wrap items-center gap-4 text-xs text-[#C4C4CC]">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-[#E8C476]" aria-hidden="true" />
+                  Strada Grigore Alexandrescu 106A, Sector 1 · 6 min from Piața Victoriei Metro
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -410,16 +408,11 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                       <span>{getShortChapterLabel(slide, i)}</span>
                     </span>
                     {isCurrent && allowMotion && (
-                      <m.span
+                      <span
                         key={`${slide.slug}-${index}-${isPlaying}`}
                         aria-hidden="true"
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{
-                          duration: SLIDE_DURATION_MS / 1000,
-                          ease: "linear",
-                        }}
-                        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#E8C476] to-[#F5D993]"
+                        style={{ animationDuration: `${SLIDE_DURATION_MS}ms` }}
+                        className="hero-progress-bar absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#E8C476] to-[#F5D993]"
                       />
                     )}
                   </button>
