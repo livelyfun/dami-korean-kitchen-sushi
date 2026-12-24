@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { FloatingActionChrome } from "@/components/layout/FloatingActionChrome";
 import type { SiteSettings } from "@/lib/types";
 
 interface PublicShellProps {
@@ -10,7 +11,7 @@ interface PublicShellProps {
 
 export function PublicShell({ settings, children }: PublicShellProps) {
   return (
-    <div className="dami-cinema flex min-h-screen flex-col bg-[#070709] text-[#F5F1E8]">
+    <div className="dami-cinema flex min-h-screen flex-col bg-[#070709] pb-16 text-[#F5F1E8] md:pb-0">
       {/* Subtle organic cinema grain overlay (0 network requests) */}
       <div aria-hidden="true" className="cinema-grain" />
 
@@ -36,6 +37,12 @@ export function PublicShell({ settings, children }: PublicShellProps) {
       </main>
 
       <Footer settings={settings} />
+
+      <FloatingActionChrome
+        phone={settings.phone}
+        phoneHref={settings.phoneHref}
+        mapsUrl={settings.mapsUrl}
+      />
     </div>
   );
 }
