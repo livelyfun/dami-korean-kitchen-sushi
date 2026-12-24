@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { m, useReducedMotion } from "framer-motion";
-import { CINEMA_EASE, MOTION_DURATIONS, VIEWPORT_ONCE } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 interface CinemaRevealProps {
   children: React.ReactNode;
@@ -13,8 +12,8 @@ interface CinemaRevealProps {
 }
 
 /**
- * Unified editorial scroll reveal using shared CINEMA_EASE and VIEWPORT_ONCE.
- * Renders immediately in its final state under `prefers-reduced-motion: reduce`.
+ * Lightweight editorial scroll reveal using native IntersectionObserver + CSS.
+ * Renders visibly by default during SSR and under `prefers-reduced-motion: reduce`.
  */
 export function CinemaReveal({
   children,
@@ -24,27 +23,54 @@ export function CinemaReveal({
   as = "div",
 }: CinemaRevealProps) {
   const prefersReduced = useReducedMotion();
+  const ref = React.useRef<HTMLElement | null>(null);
+  const [visible, setVisible] = React.useState(true);
 
-  if (prefersReduced) {
-    const Tag = as;
-    return <Tag className={className}>{children}</Tag>;
-  }
+  React.useEffect(() => {
+    if (prefersReduced || !ref.current || typeof IntersectionObserver === "undefined") {
+      return;
+    }
 
-  const MotionTag = as === "section" ? m.section : as === "article" ? m.article : m.div;
+    const rect = ref.current.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95) {
+      return;
+    }
+
+    setVisible(false);
+    const el = ref.current;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [prefersReduced]);
+
+  const Tag = as;
 
   return (
-    <MotionTag
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={VIEWPORT_ONCE}
-      transition={{
-        duration: MOTION_DURATIONS.base,
-        delay,
-        ease: CINEMA_EASE,
-      }}
+    <Tag
+      ref={ref as React.RefObject<never>}
+      style={
+        prefersReduced
+          ? undefined
+          : {
+              transitionProperty: "opacity, transform",
+              transitionDuration: "520ms",
+              transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+              transitionDelay: `${Math.round(delay * 1000)}ms`,
+              opacity: visible ? 1 : 0,
+              transform: visible ? "translate3d(0, 0, 0)" : `translate3d(0, ${y}px, 0)`,
+            }
+      }
       className={className}
     >
       {children}
-    </MotionTag>
+    </Tag>
   );
 }

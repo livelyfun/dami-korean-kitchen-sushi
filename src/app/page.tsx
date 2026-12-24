@@ -70,8 +70,6 @@ export default async function HomePage() {
     <PublicShell settings={settings}>
       <StructuredData
         settings={settings}
-        categories={categories}
-        items={items}
         faqs={faqs}
         testimonials={testimonials}
         itemList={signatureDishes.map((d) => ({

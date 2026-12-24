@@ -49,6 +49,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const [isPlaying, setIsPlaying] = React.useState(true);
   const [saveData, setSaveData] = React.useState(false);
   const [mountedSlides, setMountedSlides] = React.useState<number[]>([0]);
+  const [hasSwitched, setHasSwitched] = React.useState(false);
   const [showEmbers, setShowEmbers] = React.useState(false);
 
   React.useEffect(() => {
@@ -144,6 +145,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   React.useEffect(() => {
     if (count <= 1 || !allowMotion) return;
     const timer = window.setInterval(() => {
+      setHasSwitched(true);
       setIndex((prev) => {
         const next = (prev + 1) % count;
         ensureSlidesMounted([next, (next + 1) % count]);
@@ -213,6 +215,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const goToSlide = (target: number) => {
     const next = ((target % count) + count) % count;
     ensureSlidesMounted([next, (next + 1) % count]);
+    setHasSwitched(true);
     setIndex(next);
   };
   const prevSlide = () => goToSlide(index - 1);
@@ -327,7 +330,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Left Editorial Typography — Synchronized with Chapter Dissolve */}
           <div className="max-w-2xl">
-            <div className="mb-5 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#E8C476]/30 bg-[#0A0A0E]/68 px-3.5 py-1.5 backdrop-blur-md text-xs text-[#E4E4E7]">
+            <div className="mb-5 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#E8C476]/30 bg-[#0A0A0E]/82 px-3.5 py-1.5 md:backdrop-blur-md text-xs text-[#E4E4E7]">
               <span className="inline-flex items-center gap-1 font-semibold text-[#F5D993]">
                 <Star className="h-3.5 w-3.5 fill-[#F5D993]" aria-hidden="true" />
                 4.7
@@ -336,7 +339,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               <span>Google Maps Verified · Dorobanți, Bucharest</span>
             </div>
 
-            <div key={active.slug} className="hero-text-enter">
+            <div key={active.slug} className={hasSwitched ? "hero-text-enter" : undefined}>
               <div className="mb-3 inline-flex items-center gap-3">
                 <span
                   className="h-px w-10 bg-gradient-to-r from-[#E8C476] to-transparent"
@@ -368,7 +371,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                 </Link>
                 <Link
                   href="/reservations"
-                  className="inline-flex h-12 items-center justify-center rounded-full border border-[#F5F1E8]/30 bg-white/[0.04] px-7 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] backdrop-blur-md transition-colors hover:border-[#F5D993] hover:text-[#F5D993]"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-[#F5F1E8]/30 bg-[#0A0A0E]/72 px-7 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#F5F1E8] md:backdrop-blur-md transition-colors hover:border-[#F5D993] hover:text-[#F5D993]"
                 >
                   Book a Table
                 </Link>
@@ -397,10 +400,10 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                     onClick={() => goToSlide(i)}
                     aria-label={`Show chapter ${i + 1}: ${slide.title}`}
                     aria-current={isCurrent ? "true" : undefined}
-                    className={`relative overflow-hidden rounded-full border px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] backdrop-blur-md transition-colors cursor-pointer ${
+                    className={`relative overflow-hidden rounded-full border px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] md:backdrop-blur-md transition-colors cursor-pointer ${
                       isCurrent
-                        ? "border-[#E8C476]/60 bg-[#0E0E14]/85 text-[#F5D993]"
-                        : "border-white/15 bg-[#070709]/55 text-[#A1A1AA] hover:border-[#E8C476]/40 hover:text-[#F5F1E8]"
+                        ? "border-[#E8C476]/60 bg-[#0E0E14]/90 text-[#F5D993]"
+                        : "border-white/15 bg-[#070709]/78 text-[#A1A1AA] hover:border-[#E8C476]/40 hover:text-[#F5F1E8]"
                     }`}
                   >
                     <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -431,7 +434,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous chapter"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/18 bg-[#070709]/68 text-[#F5F1E8] backdrop-blur-md hover:border-[#E8C476] hover:text-[#F5D993] transition-colors cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/18 bg-[#070709]/82 text-[#F5F1E8] md:backdrop-blur-md hover:border-[#E8C476] hover:text-[#F5D993] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -440,7 +443,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
                   aria-label={isPlaying ? "Pause showcase" : "Play showcase"}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-[#070709]/68 px-3.5 text-[11px] font-medium text-[#F5F1E8] backdrop-blur-md hover:border-[#E8C476] hover:text-[#F5D993] transition-colors cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-[#070709]/82 px-3.5 text-[11px] font-medium text-[#F5F1E8] md:backdrop-blur-md hover:border-[#E8C476] hover:text-[#F5D993] transition-colors cursor-pointer"
                 >
                   {isPlaying ? (
                     <>
@@ -459,7 +462,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next chapter"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/18 bg-[#070709]/68 text-[#F5F1E8] backdrop-blur-md hover:border-[#E8C476] hover:text-[#F5D993] transition-colors cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/18 bg-[#070709]/82 text-[#F5F1E8] md:backdrop-blur-md hover:border-[#E8C476] hover:text-[#F5D993] transition-colors cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>

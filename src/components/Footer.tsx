@@ -230,9 +230,23 @@ export function Footer({ settings }: FooterProps) {
             © {new Date().getFullYear()} Dami Korean Kitchen &amp; Sushi. Bucharest,
             Romania.
           </p>
-          <p className="tracking-[0.16em] uppercase text-[10px]">
-            {settings.subline}
-          </p>
+          <nav
+            aria-label="Legal and developer links"
+            className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#A1A1AA]"
+          >
+            <Link href="/about" className="hover:text-[#F5D993] transition-colors">
+              About
+            </Link>
+            <Link href="/contact" className="hover:text-[#F5D993] transition-colors">
+              Contact
+            </Link>
+            <Link href="/privacy" className="hover:text-[#F5D993] transition-colors">
+              Privacy
+            </Link>
+            <Link href="/docs" className="hover:text-[#F5D993] transition-colors">
+              API &amp; Docs
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Noto_Serif_KR } from "next/font/google";
-import { MotionProvider } from "@/components/motion/MotionProvider";
 import { cdnAsset } from "@/lib/media";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -163,7 +162,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#070709] text-[#F5F1E8] antialiased selection:bg-[#E8C476]/35 selection:text-[#F5F1E8]">
-        <MotionProvider>{children}</MotionProvider>
+        {children}
       </body>
     </html>
   );

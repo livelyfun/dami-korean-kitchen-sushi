@@ -4,11 +4,20 @@
     "title": "Dami Korean Kitchen & Sushi Public API",
     "version": "1.2.0",
     "summary": "Public menu discovery, restaurant info, and instant table reservations API for Dami Korean Kitchen & Sushi (Bucharest, Dorobanți).",
-    "description": "Machine-readable public API enabling AI agents, assistants, and web clients to browse live menu items in Romanian Leu (RON), fetch restaurant hours/location metadata, and create or look up table reservations at Strada Grigore Alexandrescu 106A, Sector 1, Bucharest.",
+    "description": "Machine-readable public API enabling AI agents, assistants, and web clients to browse live menu items in Romanian Leu (RON), fetch restaurant hours/location metadata, and create or look up table reservations at Strada Grigore Alexandrescu 106A, Sector 1, Bucharest. Current version 1.2 is signaled via the X-API-Version response header; breaking changes move to /api/v2/ with 90 days of Deprecation and Sunset headers.",
     "contact": {
       "name": "Dami Host Desk",
-      "email": "reservations@dami-bucharest.ro"
+      "email": "reservations@dami-bucharest.ro",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/contact"
     }
+  },
+  "x-versioning-policy": {
+    "currentVersion": "1.2",
+    "strategy": "header-and-path",
+    "versionHeader": "X-API-Version",
+    "deprecationNoticeDays": 90,
+    "deprecationHeaders": ["Deprecation", "Sunset"],
+    "docsUrl": "https://main.d2gsthvuqnukzi.amplifyapp.com/docs"
   },
   "servers": [
     {
@@ -38,6 +47,7 @@
         "summary": "List and filter Dami menu items",
         "description": "Returns active menu categories and available dishes priced in RON. Supports category, dietary, spice, keyword search, sorting, and optional pagination.",
         "parameters": [
+          { "$ref": "#/components/parameters/ApiVersionHeader" },
           {
             "name": "category",
             "in": "query",
@@ -93,21 +103,35 @@
         "responses": {
           "200": {
             "description": "Menu categories and matching items.",
+            "headers": {
+              "X-API-Version": { "$ref": "#/components/headers/XApiVersion" },
+              "RateLimit-Limit": { "$ref": "#/components/headers/RateLimitLimit" },
+              "RateLimit-Remaining": { "$ref": "#/components/headers/RateLimitRemaining" },
+              "RateLimit-Reset": { "$ref": "#/components/headers/RateLimitReset" }
+            },
             "content": {
               "application/json": {
+                "schema": { "$ref": "#/components/schemas/MenuResponse" },
                 "example": {
-                  "categories": [{ "id": 1, "slug": "korean-bbq", "name": "Korean B.B.Q", "nameKo": "코리안 바비큐" }],
+                  "categories": [{ "id": 1, "slug": "korean-bbq", "name": "Korean B.B.Q", "nameKo": "코리안 바비큐", "description": null, "sortOrder": 1 }],
                   "items": [
                     {
                       "id": 1,
+                      "categoryId": 1,
                       "categorySlug": "korean-bbq",
+                      "categoryName": "Korean B.B.Q",
                       "slug": "beef-bulgogi",
                       "name": "Beef Bulgogi",
                       "nameKo": "소불고기",
+                      "description": "Thinly sliced prime beef marinated in pear, soy, garlic, and toasted sesame oil.",
                       "priceRon": 79,
                       "weightGrams": 380,
                       "spiceLevel": 0,
-                      "dietaryTags": ["Chef's Classic"]
+                      "dietaryTags": ["Chef's Classic"],
+                      "isSignature": true,
+                      "imageUrl": "https://d2ingrwsiy1sc2.cloudfront.net/dami/dish-bulgogi.jpg",
+                      "imageAlt": "Beef Bulgogi",
+                      "sortOrder": 2
                     }
                   ],
                   "count": 1,
@@ -118,6 +142,7 @@
           },
           "500": {
             "description": "Server or database error.",
+            "headers": { "X-API-Version": { "$ref": "#/components/headers/XApiVersion" } },
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/AgentError" }
@@ -133,6 +158,9 @@
         "tags": ["Reservations"],
         "summary": "Create a table reservation",
         "description": "Books a table at Dami Korean Kitchen & Sushi and returns an instant confirmation code (DAMI-XXXXXX) with zero booking fees. For parties over 20 guests, call +40 770 282 015.",
+        "parameters": [
+          { "$ref": "#/components/parameters/ApiVersionHeader" }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -154,41 +182,41 @@
         "responses": {
           "201": {
             "description": "Reservation created successfully.",
+            "headers": {
+              "X-API-Version": { "$ref": "#/components/headers/XApiVersion" },
+              "RateLimit-Limit": { "$ref": "#/components/headers/RateLimitLimit" },
+              "RateLimit-Remaining": { "$ref": "#/components/headers/RateLimitRemaining" },
+              "RateLimit-Reset": { "$ref": "#/components/headers/RateLimitReset" }
+            },
             "content": {
               "application/json": {
-                "example": {
-                  "ok": true,
-                  "reservation": {
-                    "confirmationCode": "DAMI-A1B2C3",
-                    "guestName": "Elena Popescu",
-                    "partySize": 4,
-                    "reservationDate": "2026-12-28",
-                    "reservationTime": "19:30",
-                    "seatingPreference": "Korean BBQ Table",
-                    "status": "confirmed"
-                  }
-                }
+                "schema": { "$ref": "#/components/schemas/ReservationCreatedResponse" }
               }
             }
           },
           "400": {
             "description": "Validation failed. Inspect `issues` and `hint` to correct input and retry.",
+            "headers": { "X-API-Version": { "$ref": "#/components/headers/XApiVersion" } },
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/AgentError" },
-                "example": {
-                  "ok": false,
-                  "code": "VALIDATION_ERROR",
-                  "error": "Validation failed",
-                  "hint": "Check field errors in `issues`. Dates must be valid YYYY-MM-DD, times 24-hour HH:MM, partySize 1–20, and seatingPreference one of the four documented zones.",
-                  "docs": "/openapi.json",
-                  "issues": { "reservationTime": ["Select a valid 24-hour reservation time (HH:MM)."] }
-                }
+                "schema": { "$ref": "#/components/schemas/AgentError" }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. Respect Retry-After header.",
+            "headers": {
+              "Retry-After": { "description": "Seconds until the caller may retry.", "schema": { "type": "integer" } }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgentError" }
               }
             }
           },
           "500": {
             "description": "Unexpected server error.",
+            "headers": { "X-API-Version": { "$ref": "#/components/headers/XApiVersion" } },
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/AgentError" }
@@ -203,6 +231,7 @@
         "summary": "Look up a reservation by confirmation code",
         "description": "Retrieves non-sensitive booking summary details for a confirmation code (e.g. DAMI-A1B2C3).",
         "parameters": [
+          { "$ref": "#/components/parameters/ApiVersionHeader" },
           {
             "name": "code",
             "in": "query",
@@ -214,10 +243,22 @@
         ],
         "responses": {
           "200": {
-            "description": "Reservation found."
+            "description": "Reservation found.",
+            "headers": {
+              "X-API-Version": { "$ref": "#/components/headers/XApiVersion" },
+              "RateLimit-Limit": { "$ref": "#/components/headers/RateLimitLimit" },
+              "RateLimit-Remaining": { "$ref": "#/components/headers/RateLimitRemaining" },
+              "RateLimit-Reset": { "$ref": "#/components/headers/RateLimitReset" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReservationLookupResponse" }
+              }
+            }
           },
           "400": {
-            "description": "Missing `code` parameter.",
+            "description": "Missing or invalid `code` parameter.",
+            "headers": { "X-API-Version": { "$ref": "#/components/headers/XApiVersion" } },
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/AgentError" }
@@ -226,6 +267,7 @@
           },
           "404": {
             "description": "No reservation matched that confirmation code.",
+            "headers": { "X-API-Version": { "$ref": "#/components/headers/XApiVersion" } },
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/AgentError" }
@@ -240,9 +282,33 @@
         "operationId": "getSiteProfile",
         "tags": ["Site"],
         "summary": "Get restaurant settings, hero slides, testimonials, and FAQs",
+        "parameters": [
+          { "$ref": "#/components/parameters/ApiVersionHeader" }
+        ],
         "responses": {
-          "200": { "description": "Site profile payload." },
-          "500": { "description": "Server error." }
+          "200": {
+            "description": "Site profile payload.",
+            "headers": {
+              "X-API-Version": { "$ref": "#/components/headers/XApiVersion" },
+              "RateLimit-Limit": { "$ref": "#/components/headers/RateLimitLimit" },
+              "RateLimit-Remaining": { "$ref": "#/components/headers/RateLimitRemaining" },
+              "RateLimit-Reset": { "$ref": "#/components/headers/RateLimitReset" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SiteProfileResponse" }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "headers": { "X-API-Version": { "$ref": "#/components/headers/XApiVersion" } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgentError" }
+              }
+            }
+          }
         }
       }
     },
@@ -251,15 +317,116 @@
         "operationId": "healthCheck",
         "tags": ["Health"],
         "summary": "Check API and database readiness",
+        "parameters": [
+          { "$ref": "#/components/parameters/ApiVersionHeader" }
+        ],
         "responses": {
-          "200": { "description": "Service and database healthy." },
-          "500": { "description": "Database unreachable." }
+          "200": {
+            "description": "Service and database healthy.",
+            "headers": {
+              "X-API-Version": { "$ref": "#/components/headers/XApiVersion" },
+              "RateLimit-Limit": { "$ref": "#/components/headers/RateLimitLimit" },
+              "RateLimit-Remaining": { "$ref": "#/components/headers/RateLimitRemaining" },
+              "RateLimit-Reset": { "$ref": "#/components/headers/RateLimitReset" }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          },
+          "500": {
+            "description": "Database unreachable.",
+            "headers": { "X-API-Version": { "$ref": "#/components/headers/XApiVersion" } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          }
         }
       }
     }
   },
   "components": {
+    "parameters": {
+      "ApiVersionHeader": {
+        "name": "X-API-Version",
+        "in": "header",
+        "required": false,
+        "description": "Optional API version selector. Defaults to current version 1.2.",
+        "schema": { "type": "string", "enum": ["1.2"], "default": "1.2" }
+      }
+    },
+    "headers": {
+      "XApiVersion": {
+        "description": "Active API schema version.",
+        "schema": { "type": "string", "example": "1.2" }
+      },
+      "RateLimitLimit": {
+        "description": "Maximum requests permitted per rolling window.",
+        "schema": { "type": "integer", "example": 120 }
+      },
+      "RateLimitRemaining": {
+        "description": "Remaining requests in the current window.",
+        "schema": { "type": "integer", "example": 119 }
+      },
+      "RateLimitReset": {
+        "description": "Seconds until the rate-limit window resets.",
+        "schema": { "type": "integer", "example": 60 }
+      }
+    },
     "schemas": {
+      "MenuCategory": {
+        "type": "object",
+        "required": ["id", "slug", "name", "nameKo", "sortOrder"],
+        "properties": {
+          "id": { "type": "integer" },
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "nameKo": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "sortOrder": { "type": "integer" }
+        }
+      },
+      "MenuItem": {
+        "type": "object",
+        "required": ["id", "categoryId", "categorySlug", "categoryName", "slug", "name", "nameKo", "description", "priceRon", "spiceLevel", "dietaryTags", "isSignature", "sortOrder"],
+        "properties": {
+          "id": { "type": "integer" },
+          "categoryId": { "type": "integer" },
+          "categorySlug": { "type": "string" },
+          "categoryName": { "type": "string" },
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "nameKo": { "type": "string" },
+          "description": { "type": "string" },
+          "priceRon": { "type": "number" },
+          "weightGrams": { "type": ["integer", "null"] },
+          "spiceLevel": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "dietaryTags": { "type": "array", "items": { "type": "string" } },
+          "isSignature": { "type": "boolean" },
+          "imageUrl": { "type": ["string", "null"] },
+          "imageAlt": { "type": ["string", "null"] },
+          "sortOrder": { "type": "integer" }
+        }
+      },
+      "MenuResponse": {
+        "type": "object",
+        "required": ["categories", "items", "count"],
+        "properties": {
+          "categories": { "type": "array", "items": { "$ref": "#/components/schemas/MenuCategory" } },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/MenuItem" } },
+          "count": { "type": "integer" },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "currency": { "type": "string", "example": "RON" },
+              "docs": { "type": "string", "example": "/openapi.json" }
+            }
+          }
+        }
+      },
       "ReservationInput": {
         "type": "object",
         "required": [
@@ -283,6 +450,60 @@
             "default": "Indoor Dining"
           },
           "specialRequests": { "type": "string", "maxLength": 500 }
+        }
+      },
+      "ReservationRecord": {
+        "type": "object",
+        "required": ["confirmationCode", "guestName", "partySize", "reservationDate", "reservationTime", "seatingPreference", "status"],
+        "properties": {
+          "confirmationCode": { "type": "string", "example": "DAMI-A1B2C3" },
+          "guestName": { "type": "string" },
+          "partySize": { "type": "integer" },
+          "reservationDate": { "type": "string", "format": "date" },
+          "reservationTime": { "type": "string" },
+          "seatingPreference": { "type": "string" },
+          "status": { "type": "string", "example": "confirmed" }
+        }
+      },
+      "ReservationCreatedResponse": {
+        "type": "object",
+        "required": ["ok", "reservation"],
+        "properties": {
+          "ok": { "type": "boolean", "const": true },
+          "reservation": { "$ref": "#/components/schemas/ReservationRecord" }
+        }
+      },
+      "ReservationLookupResponse": {
+        "type": "object",
+        "required": ["ok", "reservation"],
+        "properties": {
+          "ok": { "type": "boolean", "const": true },
+          "reservation": { "$ref": "#/components/schemas/ReservationRecord" }
+        }
+      },
+      "SiteProfileResponse": {
+        "type": "object",
+        "required": ["settings", "heroSlides", "testimonials", "faqs"],
+        "properties": {
+          "settings": { "type": "object", "additionalProperties": true },
+          "heroSlides": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+          "testimonials": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+          "faqs": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": ["ok", "databaseProvider", "mediaProvider", "mediaConfigured"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "service": { "type": "string", "example": "Dami Korean Kitchen & Sushi" },
+          "database": { "type": "string", "example": "postgres" },
+          "databaseProvider": { "type": "string", "example": "aws-aurora-postgresql" },
+          "serverTime": { "type": "string", "format": "date-time" },
+          "mediaProvider": { "type": "string", "example": "aws-s3-cloudfront" },
+          "mediaConfigured": { "type": "boolean" },
+          "mediaCdnUrl": { "type": "string", "example": "https://d2ingrwsiy1sc2.cloudfront.net" },
+          "error": { "type": "string" }
         }
       },
       "AgentError": {

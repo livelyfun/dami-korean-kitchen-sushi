@@ -81,6 +81,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
       images: [cdnAsset("maps-interior.jpg")],
     },
+    {
+      url: `${baseUrl}/about`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.78,
+      images: [cdnAsset("maps-interior.jpg")],
+    },
+    {
+      url: `${baseUrl}/contact`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.8,
+      images: [cdnAsset("maps-table-spread.jpg")],
+    },
+    {
+      url: `${baseUrl}/privacy`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/docs`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.72,
+    },
     ...blogEntries,
   ];
 }

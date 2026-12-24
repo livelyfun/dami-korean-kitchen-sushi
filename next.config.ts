@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion"],
+    optimizePackageImports: ["lucide-react"],
   },
   images: {
     formats: ["image/avif", "image/webp"],
@@ -52,6 +52,16 @@ const nextConfig: NextConfig = {
     ].join("; ");
 
     return [
+      {
+        source: "/api/:path*",
+        headers: [
+          { key: "X-API-Version", value: "1.2" },
+          { key: "RateLimit-Limit", value: "120" },
+          { key: "RateLimit-Remaining", value: "119" },
+          { key: "RateLimit-Reset", value: "60" },
+          { key: "RateLimit-Policy", value: "120;w=60" },
+        ],
+      },
       {
         source: "/api/cms/:path*",
         headers: [

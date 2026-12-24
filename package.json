@@ -15,7 +15,6 @@
     "@aws-sdk/rds-signer": "^3.1197.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "framer-motion": "^12.16.0",
     "lucide-react": "^0.511.0",
     "next": "^16.0.0",
     "pg": "^8.23.1",

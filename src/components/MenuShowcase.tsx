@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { m, useReducedMotion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -46,7 +45,6 @@ export function MenuShowcase({
   initialQuery = "",
   initialDietary = "all",
 }: MenuShowcaseProps) {
-  const prefersReducedMotion = useReducedMotion();
   const validInitial =
     initialCategory === "all" ||
     categories.some((c) => c.slug === initialCategory)
@@ -317,16 +315,8 @@ export function MenuShowcase({
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {pagedItems.map((item, idx) => (
-                  <m.div
-                    key={item.slug}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: prefersReducedMotion ? 0 : 0.28,
-                      delay: prefersReducedMotion ? 0 : Math.min(idx * 0.025, 0.2),
-                    }}
-                  >
+                {pagedItems.map((item) => (
+                  <div key={item.slug}>
                     <Cinematic3DCard
                       maxTilt={3.5}
                       className="group h-full rounded-sm border border-white/10 bg-[#111117] hover:border-[#E8C476]/50"
@@ -423,7 +413,7 @@ export function MenuShowcase({
                         </div>
                       </button>
                     </Cinematic3DCard>
-                  </m.div>
+                  </div>
                 ))}
               </div>
             )}
