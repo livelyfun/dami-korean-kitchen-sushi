@@ -160,6 +160,11 @@ export default function RootLayout({
             "https://d2ingrwsiy1sc2.cloudfront.net"
           }
         />
+        <link
+          rel="describedby"
+          href="/.well-known/ard.json"
+          type="application/json"
+        />
       </head>
       <body className="min-h-screen bg-[#070709] text-[#F5F1E8] antialiased selection:bg-[#E8C476]/35 selection:text-[#F5F1E8]">
         {children}

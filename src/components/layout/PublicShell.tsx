@@ -2,6 +2,7 @@ import * as React from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingActionChrome } from "@/components/layout/FloatingActionChrome";
+import { WebMcpProvider } from "@/components/layout/WebMcpProvider";
 import type { SiteSettings } from "@/lib/types";
 
 interface PublicShellProps {
@@ -43,6 +44,8 @@ export function PublicShell({ settings, children }: PublicShellProps) {
         phoneHref={settings.phoneHref}
         mapsUrl={settings.mapsUrl}
       />
+
+      <WebMcpProvider />
     </div>
   );
 }

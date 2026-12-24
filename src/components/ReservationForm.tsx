@@ -2,12 +2,86 @@
 
 import * as React from "react";
 import { AlertCircle, CheckCircle2, CalendarCheck } from "lucide-react";
-import {
-  extractFieldErrors,
-  getBucharestTodayYmd,
-  isSundayDate,
-  reservationFormSchema,
-} from "@/lib/validation";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function getBucharestTodayYmd(): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Bucharest",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().split("T")[0];
+  }
+}
+
+function isSundayDate(ymd: string): boolean {
+  if (!DATE_RE.test(ymd)) return false;
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
+}
+
+interface ReservationPayload {
+  guestName: string;
+  guestEmail: string;
+  guestPhone: string;
+  partySize: number;
+  reservationDate: string;
+  reservationTime: string;
+  seatingPreference: string;
+  specialRequests: string;
+  companyFax: string;
+}
+
+function validateReservationClient(p: ReservationPayload): Record<string, string> {
+  const errs: Record<string, string> = {};
+  const name = p.guestName.trim();
+  if (name.length < 2) {
+    errs.guestName = "Please enter your full name (at least 2 characters).";
+  } else if (name.length > 100) {
+    errs.guestName = "Name must be 100 characters or fewer.";
+  }
+
+  const digits = p.guestPhone.replace(/\D/g, "");
+  if (digits.length < 7 || digits.length > 15) {
+    errs.guestPhone =
+      "Enter a valid phone number (7–15 digits, e.g. +40 770 000 000).";
+  }
+
+  const email = p.guestEmail.trim();
+  if (!EMAIL_RE.test(email) || email.length > 120) {
+    errs.guestEmail = "Enter a valid email address (e.g. you@example.com).";
+  }
+
+  if (!Number.isInteger(p.partySize) || p.partySize < 1 || p.partySize > 20) {
+    errs.partySize = "Select between 1 and 20 guests.";
+  }
+
+  const today = getBucharestTodayYmd();
+  if (!DATE_RE.test(p.reservationDate)) {
+    errs.reservationDate = "Select a valid reservation date.";
+  } else if (p.reservationDate < today) {
+    errs.reservationDate = "Please choose today or a future date.";
+  }
+
+  if (!TIME_RE.test(p.reservationTime)) {
+    errs.reservationTime = "Select a valid reservation time.";
+  } else if (isSundayDate(p.reservationDate) && p.reservationTime > "20:30") {
+    errs.reservationTime = "Sunday last seating is 20:30 (we close at 21:00).";
+  } else if (p.reservationTime < "12:00" || p.reservationTime > "21:30") {
+    errs.reservationTime = "Opening hours are 12:00 to 21:30 last seating.";
+  }
+
+  if (p.specialRequests.trim().length > 500) {
+    errs.specialRequests = "Special requests must be 500 characters or fewer.";
+  }
+  return errs;
+}
 
 interface ConfirmedBooking {
   confirmationCode: string;
@@ -104,17 +178,7 @@ export function ReservationForm({
   const validateSingleField = (fieldName: string, announce = false) => {
     const form = formRef.current;
     if (!form) return;
-    const parsed = reservationFormSchema.safeParse(readPayload(form));
-    if (parsed.success) {
-      setFieldErrors((prev) => {
-        if (!prev[fieldName]) return prev;
-        const next = { ...prev };
-        delete next[fieldName];
-        return next;
-      });
-      return;
-    }
-    const errs = extractFieldErrors(parsed.error);
+    const errs = validateReservationClient(readPayload(form));
     setFieldErrors((prev) => {
       const next = { ...prev };
       if (errs[fieldName]) {
@@ -144,10 +208,9 @@ export function ReservationForm({
 
     const form = e.currentTarget;
     const payload = readPayload(form);
-    const parsed = reservationFormSchema.safeParse(payload);
+    const errs = validateReservationClient(payload);
 
-    if (!parsed.success) {
-      const errs = extractFieldErrors(parsed.error);
+    if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       setTouched({
         guestName: true,
@@ -163,9 +226,6 @@ export function ReservationForm({
       if (firstKey) {
         setLiveAnnouncement(errs[firstKey]);
         form.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus();
-      } else if (errs._form) {
-        setServerError(errs._form);
-        setLiveAnnouncement(errs._form);
       }
       return;
     }
@@ -176,7 +236,7 @@ export function ReservationForm({
       const res = await fetch("/api/reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify(payload),
       });
 
       const json = await res.json();
@@ -301,6 +361,12 @@ export function ReservationForm({
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
+        {...({
+          toolname: "reserve_table",
+          tooldescription:
+            "Book a table at Dami Korean Kitchen & Sushi in Dorobanti, Bucharest with instant DAMI confirmation code and zero booking fees.",
+          toolautosubmit: "false",
+        } as Record<string, string>)}
         className="relative space-y-5 rounded-sm border border-[#E8C476]/22 bg-[#101016] p-6 sm:p-8 shadow-[0_26px_65px_-28px_rgba(0,0,0,0.9)]"
       >
         {/* Off-screen anti-spam honeypot field */}
@@ -349,6 +415,10 @@ export function ReservationForm({
               }
               onBlur={() => handleFieldBlur("guestName")}
               onInput={() => handleFieldInput("guestName")}
+              {...({
+                toolparamtitle: "Guest Name",
+                toolparamdescription: "Full name for the table reservation.",
+              } as Record<string, string>)}
               className={fieldClass("guestName")}
             />
             {errorText("guestName")}
@@ -384,6 +454,10 @@ export function ReservationForm({
               }
               onBlur={() => handleFieldBlur("guestPhone")}
               onInput={() => handleFieldInput("guestPhone")}
+              {...({
+                toolparamtitle: "Phone Number",
+                toolparamdescription: "Contact phone number (7 to 15 digits, e.g. +40 770 123 456).",
+              } as Record<string, string>)}
               className={fieldClass("guestPhone")}
             />
             {errorText("guestPhone")}
@@ -420,6 +494,10 @@ export function ReservationForm({
             }
             onBlur={() => handleFieldBlur("guestEmail")}
             onInput={() => handleFieldInput("guestEmail")}
+            {...({
+              toolparamtitle: "Email Address",
+              toolparamdescription: "Email address used to receive the reservation confirmation.",
+            } as Record<string, string>)}
             className={fieldClass("guestEmail")}
           />
           {errorText("guestEmail")}
@@ -451,6 +529,10 @@ export function ReservationForm({
                   : "partySize-hint"
               }
               onChange={() => handleFieldInput("partySize")}
+              {...({
+                toolparamtitle: "Party Size",
+                toolparamdescription: "Number of guests (1 to 20).",
+              } as Record<string, string>)}
               className={fieldClass("partySize")}
             >
               {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12].map((n) => (
@@ -500,6 +582,10 @@ export function ReservationForm({
                   ? "reservationDate-hint reservationDate-error"
                   : "reservationDate-hint"
               }
+              {...({
+                toolparamtitle: "Reservation Date",
+                toolparamdescription: "Desired date in YYYY-MM-DD format.",
+              } as Record<string, string>)}
               className={`${fieldClass("reservationDate")} [color-scheme:dark]`}
             />
             {errorText("reservationDate")}
@@ -534,6 +620,10 @@ export function ReservationForm({
                   ? "reservationTime-hint reservationTime-error"
                   : "reservationTime-hint"
               }
+              {...({
+                toolparamtitle: "Reservation Time",
+                toolparamdescription: "24-hour time slot (Mon-Sat 12:00-21:30, Sun 12:00-20:30).",
+              } as Record<string, string>)}
               className={fieldClass("reservationTime")}
             >
               {TIME_SLOTS.map((slot) => {
@@ -568,6 +658,10 @@ export function ReservationForm({
             value={seating}
             onChange={(e) => setSeating(e.target.value)}
             aria-describedby="seating-hint"
+            {...({
+              toolparamtitle: "Seating Preference",
+              toolparamdescription: "Preferred zone: Indoor Dining, Korean BBQ Table, Sushi Counter, or Quiet Corner.",
+            } as Record<string, string>)}
             className={fieldClass("seatingPreference")}
           >
             <option value="Indoor Dining">Indoor Dining Room</option>
@@ -612,6 +706,10 @@ export function ReservationForm({
                 : "requests-hint"
             }
             placeholder="Vegetarian bibimbap, shellfish allergy, anniversary table..."
+            {...({
+              toolparamtitle: "Special Requests",
+              toolparamdescription: "Optional dietary notes, allergies, or celebration details (max 500 chars).",
+            } as Record<string, string>)}
             className={`flex min-h-[92px] w-full rounded-sm border bg-[#0A0A0F] px-3.5 py-2.5 text-sm text-[#F5F1E8] placeholder:text-[#71717A] transition-colors focus-visible:outline-none focus-visible:border-[#E8C476] focus-visible:ring-2 focus-visible:ring-[#E8C476]/25 ${
               fieldErrors.specialRequests
                 ? "border-[#E85D4A] bg-[#C83E2B]/10"

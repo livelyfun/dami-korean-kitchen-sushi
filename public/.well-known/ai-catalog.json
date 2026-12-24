@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "organization": "Dami | Korean Kitchen & Sushi",
+  "homepage": "https://main.d2gsthvuqnukzi.amplifyapp.com",
+  "catalog": [
+    {
+      "id": "dami-public-api",
+      "name": "Dami Public Restaurant API",
+      "kind": "rest-api",
+      "version": "1.2.0",
+      "auth": "none",
+      "specUrl": "https://main.d2gsthvuqnukzi.amplifyapp.com/openapi.json",
+      "docsUrl": "https://main.d2gsthvuqnukzi.amplifyapp.com/docs",
+      "markdownSupported": true
+    },
+    {
+      "id": "dami-agent-card",
+      "name": "Dami A2A Agent Card",
+      "kind": "agent-card",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/.well-known/agent-card.json"
+    },
+    {
+      "id": "dami-llms-guide",
+      "name": "Dami LLM Context & Instructions",
+      "kind": "llms-txt",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/llms.txt",
+      "fullUrl": "https://main.d2gsthvuqnukzi.amplifyapp.com/llms-full.txt"
+    }
+  ]
+}

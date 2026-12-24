@@ -19,6 +19,8 @@ const PUBLIC_ALLOW = [
   "/openapi.json",
   "/.well-known/agent-card.json",
   "/.well-known/ai-plugin.json",
+  "/.well-known/ard.json",
+  "/.well-known/ai-catalog.json",
 ];
 
 export default function robots(): MetadataRoute.Robots {

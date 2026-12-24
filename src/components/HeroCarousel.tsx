@@ -267,11 +267,11 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                     src={slide.imageUrl}
                     alt={slide.imageAlt}
                     fill
-                    quality={75}
+                    quality={65}
                     priority={i === 0}
                     fetchPriority={i === 0 ? "high" : "low"}
                     loading={i === 0 ? "eager" : "lazy"}
-                    sizes="100vw"
+                    sizes="(max-width: 640px) 640px, 100vw"
                     className="object-cover object-center brightness-[0.84] contrast-[1.06] saturate-[1.05]"
                   />
                 ) : null}

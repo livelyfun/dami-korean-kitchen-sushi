@@ -1,0 +1,44 @@
+{
+  "version": "1.0",
+  "name": "Dami Korean Kitchen & Sushi",
+  "description": "Agentic Resource Discovery manifest for Dami Korean Kitchen & Sushi (Bucharest, Dorobanți): live RON menu API, verified restaurant facts, zero-fee table reservations, and Markdown negotiation.",
+  "url": "https://main.d2gsthvuqnukzi.amplifyapp.com",
+  "resources": [
+    {
+      "type": "openapi",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/openapi.json",
+      "mediaType": "application/openapi+json",
+      "description": "OpenAPI 3.1.0 contract for live menu, site info, reservations, and health endpoints."
+    },
+    {
+      "type": "agent-card",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/.well-known/agent-card.json",
+      "mediaType": "application/json",
+      "description": "A2A Agent Card describing public restaurant capabilities."
+    },
+    {
+      "type": "ai-plugin",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/.well-known/ai-plugin.json",
+      "mediaType": "application/json",
+      "description": "Legacy AI plugin manifest pointing to OpenAPI spec."
+    },
+    {
+      "type": "llms",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/llms.txt",
+      "mediaType": "text/plain",
+      "description": "Concise agent instructions, NAP, signature dishes, and discovery links."
+    },
+    {
+      "type": "llms-full",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/llms-full.txt",
+      "mediaType": "text/plain",
+      "description": "Full bilingual EN/RO menu, direct answers, transit guide, and API reference."
+    },
+    {
+      "type": "docs",
+      "url": "https://main.d2gsthvuqnukzi.amplifyapp.com/docs",
+      "mediaType": "text/html",
+      "description": "Human- and agent-readable REST API documentation."
+    }
+  ]
+}

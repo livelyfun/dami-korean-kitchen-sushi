@@ -1,11 +1,15 @@
-import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { CulinaryPillars } from "@/components/CulinaryPillars";
 import { StorySection } from "@/components/StorySection";
-import { ReservationForm } from "@/components/ReservationForm";
 import { StructuredData } from "@/components/StructuredData";
+import {
+  DeferredCravingConcierge,
+  DeferredLocationSection,
+  DeferredMenuShowcase,
+  DeferredReservationExperience,
+} from "@/components/home/DeferredHomeSections";
 import Link from "next/link";
 import { getVerifiedVideoUrl } from "@/lib/motion";
 import {
@@ -20,26 +24,10 @@ import {
 const SignatureDishes = dynamic(() =>
   import("@/components/SignatureDishes").then((mod) => mod.SignatureDishes)
 );
-const CravingConcierge = dynamic(() =>
-  import("@/components/interactive/CravingConcierge").then(
-    (mod) => mod.CravingConcierge
-  )
-);
-const MenuShowcase = dynamic(() =>
-  import("@/components/MenuShowcase").then((mod) => mod.MenuShowcase)
-);
 const TestimonialsSection = dynamic(() =>
   import("@/components/TestimonialsSection").then(
     (mod) => mod.TestimonialsSection
   )
-);
-const ReservationExperience = dynamic(() =>
-  import("@/components/interactive/ReservationExperience").then(
-    (mod) => mod.ReservationExperience
-  )
-);
-const LocationSection = dynamic(() =>
-  import("@/components/LocationSection").then((mod) => mod.LocationSection)
 );
 const FaqSection = dynamic(() =>
   import("@/components/FaqSection").then((mod) => mod.FaqSection)
@@ -90,11 +78,11 @@ export default async function HomePage() {
         signatureVideoUrl={settings.videoUrls?.signatureCraft}
       />
 
-      <CravingConcierge items={items} />
+      <DeferredCravingConcierge items={items} />
 
       <CulinaryPillars />
 
-      <MenuShowcase categories={categories} items={items} />
+      <DeferredMenuShowcase categories={categories} items={items} />
 
       <StorySection />
 
@@ -158,15 +146,13 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-7">
-              <Suspense fallback={<ReservationForm />}>
-                <ReservationExperience />
-              </Suspense>
+              <DeferredReservationExperience />
             </div>
           </div>
         </div>
       </section>
 
-      <LocationSection settings={settings} />
+      <DeferredLocationSection settings={settings} />
 
       <FaqSection faqs={faqs} />
     </PublicShell>
