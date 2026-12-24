@@ -24,7 +24,10 @@ function getSessionSecret(): string {
     );
   }
   // Dev-only deterministic fallback when secret isn't set locally
-  const seed = process.env.AWS_RDS_HOST || "dami-fallback-dev-secret-change-in-env";
+  const seed =
+    process.env.DAMI_AWS_RDS_HOST ||
+    process.env.AWS_RDS_HOST ||
+    "dami-fallback-dev-secret-change-in-env";
   return createHmac("sha256", "dami-session-key").update(seed).digest("hex");
 }
 

@@ -18,7 +18,11 @@ function getAwsRegion(): string {
 }
 
 export function getAwsMediaBucket(): string {
-  return process.env.AWS_S3_BUCKET?.trim() || "";
+  return (
+    process.env.DAMI_AWS_S3_BUCKET?.trim() ||
+    process.env.AWS_S3_BUCKET?.trim() ||
+    ""
+  );
 }
 
 export function isAwsMediaConfigured(): boolean {

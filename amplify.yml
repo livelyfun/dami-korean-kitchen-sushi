@@ -10,7 +10,7 @@ frontend:
     build:
       commands:
         - nvm use 22
-        - env | grep -E '^(NEXT_PUBLIC_|ADMIN_|DAMI_AWS_|AWS_RDS_|AWS_S3_|AWS_CLOUDFRONT_|AWS_BACKUP_)' >> .env.production
+        - env | grep -E '^(NEXT_PUBLIC_|ADMIN_|DAMI_AWS_)' >> .env.production
         - npm run build
   artifacts:
     baseDirectory: .next

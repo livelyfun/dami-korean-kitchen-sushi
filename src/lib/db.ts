@@ -13,13 +13,24 @@ declare global {
 }
 
 function getPoolConfig(): PoolConfig {
-  const host = process.env.AWS_RDS_HOST?.trim();
-  const useIamAuth = process.env.AWS_RDS_IAM_AUTH !== "false";
+  const host =
+    process.env.DAMI_AWS_RDS_HOST?.trim() || process.env.AWS_RDS_HOST?.trim();
+  const useIamAuth =
+    (process.env.DAMI_AWS_RDS_IAM_AUTH ?? process.env.AWS_RDS_IAM_AUTH) !==
+    "false";
 
   if (host && useIamAuth) {
-    const port = Number(process.env.AWS_RDS_PORT || 5432);
-    const username = process.env.AWS_RDS_USER?.trim() || "postgres";
-    const database = process.env.AWS_RDS_DATABASE?.trim() || "postgres";
+    const port = Number(
+      process.env.DAMI_AWS_RDS_PORT || process.env.AWS_RDS_PORT || 5432
+    );
+    const username =
+      process.env.DAMI_AWS_RDS_USER?.trim() ||
+      process.env.AWS_RDS_USER?.trim() ||
+      "postgres";
+    const database =
+      process.env.DAMI_AWS_RDS_DATABASE?.trim() ||
+      process.env.AWS_RDS_DATABASE?.trim() ||
+      "postgres";
     const region =
       process.env.DAMI_AWS_REGION?.trim() ||
       process.env.AWS_REGION?.trim() ||
@@ -65,7 +76,9 @@ function getPoolConfig(): PoolConfig {
   }
 
   const connectionString =
-    process.env.AWS_RDS_DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim();
+    process.env.DAMI_AWS_RDS_DATABASE_URL?.trim() ||
+    process.env.AWS_RDS_DATABASE_URL?.trim() ||
+    process.env.DATABASE_URL?.trim();
   if (!connectionString) {
     throw new Error(
       "AWS Aurora PostgreSQL configuration is missing. Set AWS_RDS_HOST (IAM auth) or AWS_RDS_DATABASE_URL."
