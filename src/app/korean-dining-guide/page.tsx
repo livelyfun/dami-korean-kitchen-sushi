@@ -3,6 +3,8 @@ import { BookOpen, Flame, Leaf, MapPin, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { StructuredData } from "@/components/StructuredData";
 import { PressFactSheetClient } from "@/components/guide/PressFactSheetClient";
+import { SmartImage } from "@/components/media/SmartImage";
+import { cdnAsset } from "@/lib/media";
 import Link from "next/link";
 import { getMenuItems, getSiteSettings } from "@/lib/queries";
 import { getSiteUrl } from "@/lib/site-url";
@@ -57,8 +59,21 @@ export default async function KoreanDiningGuidePage() {
       />
 
       {/* Editorial Hero */}
-      <section className="cinema-stage border-b border-[#E8C476]/15 pt-32 pb-16 sm:pt-40 sm:pb-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden border-b border-[#E8C476]/15 pt-32 pb-16 sm:pt-40 sm:pb-20">
+        <SmartImage
+          src={cdnAsset("dish-kimchi-jjigae.jpg")}
+          alt="Steaming Kimchi Jjigae made with 72-hour fermented cabbage at Dami Korean Kitchen & Sushi Bucharest"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover opacity-38"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#070709] via-[#070709]/84 to-[#070709]/58"
+        />
+        <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <p
             lang="ko"
             className="font-[family-name:var(--font-noto-serif-kr)] text-xs tracking-[0.28em] text-[#E8C476]"

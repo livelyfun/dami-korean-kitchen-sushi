@@ -10,6 +10,7 @@ import { LazyVideo } from "@/components/media/LazyVideo";
 import { CinemaReveal } from "@/components/motion/CinemaReveal";
 import Link from "next/link";
 import { getVerifiedVideoUrl } from "@/lib/motion";
+import { cdnAsset } from "@/lib/media";
 import type { MenuItem } from "@/lib/types";
 
 interface SignatureDishesProps {
@@ -22,7 +23,7 @@ const CRAFT_CHAPTERS = [
     ko: "72시간 숙성",
     title: "72-Hour Aged Kimchi",
     detail: "House-salted napa cabbage fermented with gochugaru, ginger & garlic for Kimchi Jjigae.",
-    image: "/images/dish-kimchi-jjigae.jpg",
+    image: cdnAsset("dish-kimchi-jjigae.jpg"),
     alt: "Slow-simmered Kimchi Jjigae crafted with 72-hour aged kimchi",
     icon: Sparkles,
     href: "/korean-dining-guide#fermentation",
@@ -31,7 +32,7 @@ const CRAFT_CHAPTERS = [
     ko: "배 양념 숙성",
     title: "24-Hour Pear Bulgogi",
     detail: "Asian pear enzymes tenderize prime sliced beef overnight with toasted sesame & soy.",
-    image: "/images/dish-bulgogi.jpg",
+    image: cdnAsset("dish-bulgogi.jpg"),
     alt: "Caramelized prime Beef Bulgogi plated at Dami Bucharest",
     icon: Flame,
     href: "/korean-bbq-bucharest",
@@ -40,7 +41,7 @@ const CRAFT_CHAPTERS = [
     ko: "아부리 오시",
     title: "Flame-Torched Aburi Oshi",
     detail: "Fresh Norwegian salmon sashimi and pressed oshi seared with yuzu-miso glaze to order.",
-    image: "/images/dish-sushi-platter.jpg",
+    image: cdnAsset("dish-sushi-platter.jpg"),
     alt: "Dami Signature Sushi and flame-torched Aburi Oshi platter",
     icon: Fish,
     href: "/sushi-bar-dorobanti",
@@ -117,7 +118,7 @@ export function SignatureDishes({
                 <div className="lg:col-span-7">
                   <LazyVideo
                     src={verifiedCraftVideo}
-                    poster="/images/videos/poster-signature.jpg"
+                    poster={cdnAsset("poster-signature.jpg")}
                     posterAlt="Dami Signature Dishes kitchen craft film"
                     ariaLabel="Dami Signature Dishes kitchen craft film"
                     eyebrow="Play Kitchen Film"

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { SocialLinks } from "@/components/SocialLinks";
+import { cdnAsset } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { SiteSocialLinks } from "@/lib/types";
 
@@ -36,56 +37,56 @@ const curtainLinks = [
     label: "Home Showcase",
     ko: "다미",
     meta: "Seoul Hearth & Sushi Sanctuary",
-    image: "/images/hero-bibimbap.jpg",
+    image: cdnAsset("hero-bibimbap.jpg"),
   },
   {
     href: "/menu",
     label: "Full Menu",
     ko: "전체 메뉴",
     meta: "24+ Dishes · Live Dietary & Spice Filter",
-    image: "/images/dish-bulgogi.jpg",
+    image: cdnAsset("dish-bulgogi.jpg"),
   },
   {
     href: "/korean-bbq-bucharest",
     label: "Korean B.B.Q",
     ko: "코리안 바비큐",
     meta: "Pear-Marinated Bulgogi & Samgyeopsal",
-    image: "/images/hero-kbbq.jpg",
+    image: cdnAsset("hero-kbbq.jpg"),
   },
   {
     href: "/sushi-bar-dorobanti",
     label: "Sushi Bar",
     ko: "스시 & 사시미",
     meta: "Salmon Sashimi & Flame-Torched Aburi Oshi",
-    image: "/images/hero-sushi.jpg",
+    image: cdnAsset("hero-sushi.jpg"),
   },
   {
     href: "/lunch-special",
     label: "Lunch Specials",
     ko: "런치 스페셜",
     meta: "Mon – Fri 12:00 – 16:00 · 54–59 lei",
-    image: "/images/dish-tteokbokki.jpg",
+    image: cdnAsset("dish-tteokbokki.jpg"),
   },
   {
     href: "/korean-dining-guide",
     label: "Dining Guide & Press",
     ko: "미식 가이드",
     meta: "Hangul Glossary, Fermentation & Media Kit",
-    image: "/images/dish-kimchi-jjigae.jpg",
+    image: cdnAsset("dish-kimchi-jjigae.jpg"),
   },
   {
     href: "/blog",
     label: "Blog & Journal",
     ko: "다미 저널",
     meta: "Korean Food Culture, Bucharest Guides & Recipes",
-    image: "/images/dish-kimchi-jjigae.jpg",
+    image: cdnAsset("dish-kimchi-jjigae.jpg"),
   },
   {
     href: "/reservations",
     label: "Reserve a Table",
     ko: "테이블 예약",
     meta: "Instant Confirmation · Zero Booking Fee",
-    image: "/images/dish-sushi-platter.jpg",
+    image: cdnAsset("dish-sushi-platter.jpg"),
   },
 ];
 

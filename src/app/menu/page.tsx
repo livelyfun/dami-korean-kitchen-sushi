@@ -4,6 +4,8 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import { MenuShowcase } from "@/components/MenuShowcase";
 import { MenuClientWrapper } from "@/components/menu/MenuClientWrapper";
 import { StructuredData } from "@/components/StructuredData";
+import { SmartImage } from "@/components/media/SmartImage";
+import { cdnAsset } from "@/lib/media";
 import Link from "next/link";
 import {
   getMenuCategories,
@@ -48,8 +50,21 @@ export default async function MenuPage() {
         includeVideos={false}
       />
 
-      <section className="cinema-stage border-b border-[#E8C476]/14 pt-32 pb-16 sm:pt-36 sm:pb-20 text-[#F5F1E8]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <section className="relative overflow-hidden border-b border-[#E8C476]/14 pt-32 pb-16 sm:pt-36 sm:pb-20 text-[#F5F1E8]">
+        <SmartImage
+          src={cdnAsset("hero-bibimbap.jpg")}
+          alt="Sizzling stone-pot Dolsot Bibimbap served at Dami Korean Kitchen & Sushi Bucharest"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover opacity-38"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#070709] via-[#070709]/84 to-[#070709]/58"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p
               lang="ko"

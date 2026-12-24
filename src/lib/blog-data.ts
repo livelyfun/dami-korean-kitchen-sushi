@@ -1,3 +1,5 @@
+import { cdnAsset } from "./media";
+
 export type BlogCategory =
   | "Korean Craft"
   | "Bucharest Guides"
@@ -61,7 +63,7 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-12-20",
     updatedAt: "2026-12-23",
     featured: true,
-    coverImage: "/images/dish-kimchi-jjigae.jpg",
+    coverImage: cdnAsset("dish-kimchi-jjigae.jpg"),
     coverAlt:
       "Steaming Kimchi Jjigae crafted with 72-hour fermented napa cabbage at Dami Bucharest",
     primaryKeyword: "ce este kimchi",
@@ -130,7 +132,7 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-12-18",
     updatedAt: "2026-12-23",
     featured: true,
-    coverImage: "/images/hero-bibimbap.jpg",
+    coverImage: cdnAsset("hero-bibimbap.jpg"),
     coverAlt:
       "Sizzling Dolsot Bibimbap served in a matte black stone bowl at Dami in Dorobanți, Bucharest",
     primaryKeyword: "restaurante coreene bucuresti",
@@ -199,7 +201,7 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-12-15",
     updatedAt: "2026-12-23",
     featured: false,
-    coverImage: "/images/hero-kbbq.jpg",
+    coverImage: cdnAsset("hero-kbbq.jpg"),
     coverAlt:
       "Korean BBQ Beef Bulgogi and Samgyeopsal platter with kimchi and ssamjang on dark slate at Dami",
     primaryKeyword: "korean bbq bucuresti",
@@ -263,7 +265,7 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-12-12",
     updatedAt: "2026-12-23",
     featured: false,
-    coverImage: "/images/hero-sushi.jpg",
+    coverImage: cdnAsset("hero-sushi.jpg"),
     coverAlt:
       "Artisan Norwegian Salmon Sashimi, Aburi Ebi Oshi, and Dragon Roll on dark charcoal slate",
     primaryKeyword: "best sushi bucharest",
@@ -317,7 +319,7 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-12-08",
     updatedAt: "2026-12-23",
     featured: false,
-    coverImage: "/images/dish-tteokbokki.jpg",
+    coverImage: cdnAsset("dish-tteokbokki.jpg"),
     coverAlt:
       "Spicy Gochujang Tteokbokki rice cakes with soft egg and sesame seeds at Dami Bucharest",
     primaryKeyword: "tteokbokki bucuresti",
@@ -373,7 +375,7 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-12-03",
     updatedAt: "2026-12-23",
     featured: false,
-    coverImage: "/images/dish-bulgogi.jpg",
+    coverImage: cdnAsset("dish-bulgogi.jpg"),
     coverAlt:
       "Caramelized Korean Beef Bulgogi with sesame seeds and scallions for lunch or dinner at Dami",
     primaryKeyword: "soju bucuresti",

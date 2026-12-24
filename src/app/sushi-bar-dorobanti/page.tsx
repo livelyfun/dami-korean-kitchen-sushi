@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ArrowRight, Fish, Sparkles } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { StructuredData } from "@/components/StructuredData";
 import { Cinematic3DCard } from "@/components/three/Cinematic3DCard";
 import Link from "next/link";
 import { SmartImage } from "@/components/media/SmartImage";
+import { cdnAsset } from "@/lib/media";
 import { getMenuItems, getSiteSettings } from "@/lib/queries";
 
 export const revalidate = 300;
@@ -44,8 +44,8 @@ export default async function SushiBarPage() {
       />
 
       <section className="relative overflow-hidden border-b border-[#E8C476]/15 pt-32 pb-20 sm:pt-40 sm:pb-24">
-        <Image
-          src="/images/hero-sushi.jpg"
+        <SmartImage
+          src={cdnAsset("hero-sushi.jpg")}
           alt="Fresh Norwegian salmon sashimi and pressed Aburi Oshi sushi at Dami Dorobanți"
           fill
           priority

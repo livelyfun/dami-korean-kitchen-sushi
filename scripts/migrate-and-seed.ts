@@ -297,6 +297,7 @@ async function seedData() {
   const dishBulgogi = assetUrl(manifest, "dish-bulgogi", "/images/dish-bulgogi.jpg");
   const dishSushi = assetUrl(manifest, "dish-sushi-platter", "/images/dish-sushi-platter.jpg");
   const dishTteokbokki = assetUrl(manifest, "dish-tteokbokki", "/images/dish-tteokbokki.jpg");
+  const mapsTableSpread = assetUrl(manifest, "maps-table-spread", "/images/maps/maps-photo-2.jpg");
 
   const items = [
     {
@@ -408,7 +409,7 @@ async function seedData() {
       spiceLevel: 1,
       dietaryTags: ["Vegetarian Option"],
       isSignature: false,
-      asset: null,
+      asset: heroBibimbap,
       sortOrder: 8,
     },
     {
@@ -590,7 +591,7 @@ async function seedData() {
       spiceLevel: 1,
       dietaryTags: ["Mon–Fri 12:00–16:00"],
       isSignature: false,
-      asset: null,
+      asset: mapsTableSpread,
       sortOrder: 21,
     },
     {
@@ -604,7 +605,7 @@ async function seedData() {
       spiceLevel: 0,
       dietaryTags: ["Mon–Fri 12:00–16:00"],
       isSignature: false,
-      asset: null,
+      asset: dishSushi,
       sortOrder: 22,
     },
     {

@@ -16,6 +16,7 @@ import { CinemaReveal } from "@/components/motion/CinemaReveal";
 import Link from "next/link";
 import { SocialLinks } from "@/components/SocialLinks";
 import { getVerifiedVideoUrl } from "@/lib/motion";
+import { cdnAsset } from "@/lib/media";
 import type { SiteSettings } from "@/lib/types";
 
 interface LocationSectionProps {
@@ -24,17 +25,17 @@ interface LocationSectionProps {
 
 const MAPS_GALLERY = [
   {
-    src: "/images/maps/maps-photo-5.jpg",
+    src: cdnAsset("maps-interior.jpg"),
     alt: "Inside Dami Korean Kitchen & Sushi dining room on Strada Grigore Alexandrescu 106A",
     caption: "Dorobanți Dining Room",
   },
   {
-    src: "/images/maps/maps-photo-2.jpg",
+    src: cdnAsset("maps-table-spread.jpg"),
     alt: "Kimchi Jjigae, Kimchi Bokkeumbap, and traditional Korean banchan served at Dami",
     caption: "Stews & Banchan",
   },
   {
-    src: "/images/maps/maps-pin-street-17z.png",
+    src: cdnAsset("maps-pin-street.png"),
     alt: "Google Maps pin for Dami at Strada Grigore Alexandrescu 106A, Bucharest",
     caption: "Grigore Alexandrescu 106A",
   },
@@ -238,7 +239,7 @@ export function LocationSection({ settings }: LocationSectionProps) {
             {activeView === "tour" && verifiedTourVideo ? (
               <LazyVideo
                 src={verifiedTourVideo}
-                poster="/images/videos/poster-location.jpg"
+                poster={cdnAsset("poster-location.jpg")}
                 posterAlt="Dami Bucharest arrival film showing Strada Grigore Alexandrescu 106A, Dorobanți"
                 ariaLabel="Dami Bucharest arrival film"
                 eyebrow="Play Arrival Film"
@@ -246,7 +247,7 @@ export function LocationSection({ settings }: LocationSectionProps) {
             ) : activeView === "gallery" ? (
               <div className="relative aspect-video w-full overflow-hidden rounded-sm border border-[#E8C476]/22 bg-[#0A0A0E] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]">
                 <Image
-                  src="/images/maps/maps-photo-5.jpg"
+                  src={cdnAsset("maps-interior.jpg")}
                   alt="Authentic interior of Dami Korean Kitchen & Sushi in Dorobanți, Bucharest"
                   fill
                   sizes="(max-width: 1024px) 100vw, 58vw"
@@ -274,7 +275,7 @@ export function LocationSection({ settings }: LocationSectionProps) {
                 ) : (
                   <>
                     <Image
-                      src="/images/maps/maps-pin-street-17z.png"
+                      src={cdnAsset("maps-pin-street.png")}
                       alt="Map preview showing Dami Korean Kitchen & Sushi at Strada Grigore Alexandrescu 106A, Bucharest"
                       fill
                       quality={75}

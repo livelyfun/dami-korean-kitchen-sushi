@@ -3,6 +3,8 @@ import { ArrowRight, Clock, Footprints, Phone, UtensilsCrossed } from "lucide-re
 import { PublicShell } from "@/components/layout/PublicShell";
 import { StructuredData } from "@/components/StructuredData";
 import { Cinematic3DCard } from "@/components/three/Cinematic3DCard";
+import { SmartImage } from "@/components/media/SmartImage";
+import { cdnAsset } from "@/lib/media";
 import Link from "next/link";
 import { getMenuItems, getSiteSettings } from "@/lib/queries";
 
@@ -50,8 +52,21 @@ export default async function LunchSpecialPage() {
         includeVideos={false}
       />
 
-      <section className="cinema-stage border-b border-[#E8C476]/15 pt-32 pb-20 sm:pt-40 sm:pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden border-b border-[#E8C476]/15 pt-32 pb-20 sm:pt-40 sm:pb-24">
+        <SmartImage
+          src={cdnAsset("maps-table-spread.jpg")}
+          alt="Korean lunch spread with Kimchi Jjigae, fried rice, and traditional banchan at Dami Bucharest"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover opacity-40"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#070709] via-[#070709]/82 to-[#070709]/55"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#E8C476]/35 bg-[#E8C476]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F5D993]">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             Monday – Friday · 12:00 – 16:00
@@ -102,6 +117,20 @@ export default async function LunchSpecialPage() {
                   className="rounded-sm border border-[#E8C476]/28 bg-[#101016] p-8 flex flex-col justify-between"
                 >
                   <div className="relative z-10">
+                    <div className="relative mb-6 aspect-[16/9] w-full overflow-hidden rounded-sm border border-[#E8C476]/22 bg-[#0A0A0E]">
+                      <SmartImage
+                        src={
+                          item.imageUrl ||
+                          (item.slug.includes("sushi")
+                            ? cdnAsset("dish-sushi-platter.jpg")
+                            : cdnAsset("maps-table-spread.jpg"))
+                        }
+                        alt={item.imageAlt || item.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover"
+                      />
+                    </div>
                     <div className="flex items-center justify-between">
                       <span className="flex h-11 w-11 items-center justify-center rounded-sm border border-[#E8C476]/40 bg-[#E8C476]/12 text-[#F5D993]">
                         <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />

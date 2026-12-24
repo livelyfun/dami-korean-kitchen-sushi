@@ -6,6 +6,13 @@ function getCdnOrigin(): string {
 }
 
 /**
+ * Returns the full AWS CloudFront URL for an uploaded asset under `dami/`.
+ */
+export function cdnAsset(filename: string): string {
+  return `${getCdnOrigin()}/dami/${filename.replace(/^\/+/, "")}`;
+}
+
+/**
  * Returns true when the URL is served from the AWS CloudFront media distribution.
  */
 export function isCdnMediaUrl(url?: string | null): boolean {
